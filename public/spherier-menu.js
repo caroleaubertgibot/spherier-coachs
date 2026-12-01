@@ -11,6 +11,10 @@
       root.dataset.theme = choice === 'sombre' ? 'dark' : 'light';
 
   document.addEventListener('DOMContentLoaded', () => {
+    // A redirect may already have detached this document when WebKit delivers
+    // the event. The destination will initialize its own appearance control.
+    const body = document.body;
+    if (!body) return;
     const home = document.createElement('div');
     home.className = 'theme-home';
     const toolbar = document.createElement('div');
@@ -39,7 +43,7 @@
       else void ouvrirSuivi(button.dataset.destination);
     });
     home.append(toolbar);
-    document.body.prepend(home);
+    body.prepend(home);
     const trigger = toolbar.querySelector('#theme-menu-button');
     const options = toolbar.querySelector('.theme-options');
     const help = toolbar.querySelector('.theme-help');

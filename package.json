@@ -8,7 +8,7 @@
     "test:recette": "node tests/recette-isolation.js && node tests/recette-http.js && node tests/recette-netlify.js && node tests/recette-handoff-ui.js",
     "test": "npm run test:server && npm run test:ui && npm run test:progression && npm run test:notes && npm run test:scores && npm run test:priorites && npm run test:sql && npm run test:a11y && npm run test:answers",
     "test:server": "node tests/server-functions.js && node tests/referentiel-cache.js && node tests/texte-corrections.js && node tests/progression-core.js && node tests/progression-api.js",
-    "test:ui": "node tests/journey-ui.js && node tests/ui-smoke.js && node tests/accueil-ui.js && node tests/lexique-ui.js",
+    "test:ui": "node tests/menu-lifecycle.js && node tests/journey-ui.js && node tests/ui-smoke.js && node tests/accueil-ui.js && node tests/lexique-ui.js",
     "test:notion": "node tests/ui-notion-smoke.js",
     "test:prospects": "node tests/prospects-notion-integration.js",
     "preview:notion": "node preview-notion.js",
