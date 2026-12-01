@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mon suivi · Le Sphérier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/mois.css">
+  <script src="/priorities-core.js" defer></script>
+  <script src="/arrival.js" defer></script>
+  <script src="/mois.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <aside class="review review-compact" aria-label="Aperçu local">
+    <div class="review-top">
+      <p><strong>Mon suivi · Parcours à valider</strong><span>Essai local · Données fictives</span></p>
+    </div>
+  </aside>
+  <header class="sitebar">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2v24M2 14h24M6 6l16 16M6 22 22 6"/><circle cx="14" cy="14" r="7"/></svg><span>Les Sommets<small>Le Sphérier</small></span></div>
+    <nav aria-label="Navigation du Sphérier">
+      <button data-view="ensemble" aria-current="page">Mon suivi</button>
+      <button data-view="journal">Mon journal</button>
+      <button data-view="spherier">Mon sphérier</button>
+    </nav>
+    <details class="appearance">
+      <summary>Affichage</summary>
+      <fieldset><legend>Thème de l’écran</legend><label><input type="radio" name="theme" value="light" checked> Clair</label><label><input type="radio" name="theme" value="dark"> Sombre</label></fieldset>
+    </details>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <header class="page-heading">
+      <div><h1 id="page-title" tabindex="-1">Mon suivi</h1></div>
+      <div class="month"><strong>Octobre 2026</strong><span id="month-summary"></span></div>
+    </header>
+    <p id="followup-intro">Commence par remplir ton Sphérier : évalue tes compétences, prends des notes et repère tes priorités dans chaque thématique. Puis, dans Mon suivi, choisis jusqu’à trois priorités à travailler et note tes progrès au fil du temps.</p>
+    <div id="dashboard"><p>Chargement des exemples…</p></div>
+    <footer class="page-footer"><span>Les contenus et les dates de cet essai sont fictifs.</span><span id="storage-state" role="status">Vos essais restent dans ce navigateur.</span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="sr-only" id="announcement" role="status"></div>
+</body>
+</html>

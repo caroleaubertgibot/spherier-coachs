@@ -1,0 +1,48 @@
+/* One inline announcement, in the existing Les Sommets palette. */
+.release-notice {
+  --release-bg:#e7ece8;
+  --release-text:#233127;
+  --release-line:#a1ada3;
+  --release-button:#2d3a2e;
+  --release-on-button:#fffaf4;
+  --release-focus:#913820;
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(210px,1fr) minmax(0,2.1fr);
+  gap:28px;
+  padding:26px 28px;
+  margin:0 0 30px;
+  border:1px solid var(--release-line);
+  border-radius:6px;
+  background:var(--release-bg);
+  color:var(--release-text);
+  text-align:left;
+  font:18px/1.55 'DM Sans',sans-serif;
+}
+[data-theme=dark] .release-notice {
+  --release-bg:#24352d;
+  --release-text:#f4f2e8;
+  --release-line:#8a9f90;
+  --release-button:#d3e2d7;
+  --release-on-button:#14221a;
+  --release-focus:#ffb69f;
+}
+#spherier-titre + .release-notice { width:calc(100% - 48px);max-width:1192px;margin:0 auto 30px; }
+body[data-panneau] > .release-notice { display:none; }
+.release-notice .release-top { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap; }
+.release-notice .release-label { margin:0;font-size:14px;font-weight:600;letter-spacing:.07em;text-transform:uppercase; }
+.release-notice h2 { margin:0 0 12px;color:var(--release-text);font-size:27px;font-weight:500;line-height:1.25;letter-spacing:-.02em; }
+.release-notice p { margin:0;font-size:17px;line-height:1.55; }
+.release-notice ul { margin:0;padding-left:20px;list-style:disc; }
+.release-notice li { padding-left:3px;margin:0 0 12px; }
+.release-notice li:last-child { margin-bottom:0; }
+.release-notice strong { font-weight:600; }
+.release-notice .release-dismiss { margin:0;padding:10px 14px;min-height:44px;border:1px solid var(--release-button);border-radius:5px;background:var(--release-button);color:var(--release-on-button);font:500 16px/1.4 'DM Sans',sans-serif;cursor:pointer; }
+.release-notice .release-dismiss:hover { filter:brightness(1.12); }
+.release-notice .release-dismiss:focus-visible { outline:3px solid var(--release-focus);outline-offset:4px; }
+@media(max-width:720px) {
+  .release-notice { grid-template-columns:1fr;gap:20px;padding:22px 20px; }
+  .release-notice h2 { font-size:25px; }
+  #spherier-titre + .release-notice { width:calc(100% - 32px); }
+}
+@media print { .release-notice { display:none; } }

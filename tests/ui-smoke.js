@@ -15,7 +15,18 @@ const {
   LEXIQUE,
 } = require('../club.config.js');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'spherier-v2.html'));
+// Historical engine contract: the old automatic-next renderer is still the base
+// wrapped by the approved explicit-next UI. Keep its detailed navigation/lexicon
+// regression tests, independently of the current presentation (journey-ui.js).
+// This harness must never be described as the current end-user UI acceptance test.
+// Its assertions count explicit theme-boundary writes. Automatic per-answer writes
+// are exercised against the unmodified current HTML in answer-autosave-ui.js and
+// journey-ui.js; keep this legacy navigation harness on its explicit-save contract.
+const presentation = ['design','menu','constellation','fiche','evaluation','resultats'];
+const html = require('./tour-helpers').withoutTour(fs.readFileSync(path.join(__dirname, '..', 'public', 'spherier-v2.html'),'utf8'))
+  .replace(/<script src="\/spherier-([a-z]+)\.js"><\/script>/g,(tag,name)=>presentation.includes(name)?'':tag)
+  .replace(/<link href="\/spherier-([a-z]+)\.css" rel="stylesheet">/g,(tag,name)=>presentation.includes(name)?'':tag)
+  .replace('  initialiserProgression();','  sauvegardeReponses=()=>({request(){},retry(){}}); afficherEtatSauvegardeReponses=()=>{};\n  orienterArrivee=()=>{};\n  initialiserProgression();');
 
 const themes = DIMENSIONS.map((dimension, index) => ({
   id: `theme-${dimension.id}`,
@@ -157,6 +168,13 @@ function json(reponse, valeur, statut = 200) {
 }
 
 const serveur = http.createServer((requete, reponse) => {
+    const asset = requete.url.split('?')[0];
+    if (/^\/spherier-(core|answer-save|persistence|notes|note-store|app|arrival|dashboard|navigation|progress|priorities|priorities-core|priority-browser)\.(js|css)$/.test(asset)) {
+      reponse.writeHead(200, { 'Content-Type': asset.endsWith('.css') ? 'text/css' : 'text/javascript' });
+      return reponse.end(fs.readFileSync(path.join(__dirname, '..', 'public', asset)));
+    }
+    if (requete.url.startsWith('/api/history')) return json(reponse, { items: [], nextCursor: null });
+
   if (requete.url.startsWith('/api/referential')) return json(reponse, referential);
   if (requete.url.startsWith('/api/state')) {
     const auditComplet = requete.url.includes('00000000-0000-4000-8000-000000000002');
@@ -286,6 +304,7 @@ const serveur = http.createServer((requete, reponse) => {
           cree_le: new Date().toISOString(),
           libelle: dernierSnapshot.label || null,
           blob: {
+            kind: dernierSnapshot.kind, client_save_id: dernierSnapshot.client_save_id, practice: dernierSnapshot.practice || {},
             levels: dernierSnapshot.levels,
             selections: selectionsDerivees(dernierSnapshot),
             audit,
@@ -372,12 +391,14 @@ async function principal() {
     assert.ok(await page.locator('#lexique-recherche').evaluate((el) => getComputedStyle(el.parentElement).position === 'sticky'));
     await page.locator('#panneau-fermer').click();
     await page.getByRole('button', { name: 'Refermer le mode d’emploi' }).click();
-    await page.getByText('Tu choisis par où commencer, thématique par thématique.', { exact: false }).waitFor();
+    // The long introduction was explicitly removed from the approved home screen.
+    assert.equal(await page.getByText('Tu choisis par où commencer, thématique par thématique.', { exact: false }).count(),0);
+    await page.getByRole('button',{name:'Commencer mon audit',exact:true}).waitFor();
     assert.equal(await page.getByText('marque une pause toutes les 30 compétences.').count(), 0);
     await page.getByRole('button', { name: 'Réserver un échange', exact: true }).waitFor();
     assert.equal(await page.locator('#audit-synthese').isVisible(), false, 'pas de synthèse tant qu\'aucune thématique n\'est complète');
     assert.equal(await page.locator('.niveau-accueil').count(), 3);
-    assert.equal(await page.getByText('Évalue au moins une thématique pour voir ton score', { exact: true }).count(), 3);
+    assert.equal(await page.locator('.niveau-accueil-score', { hasText: 'Non évalué' }).count(), 3);
     assert.equal(await page.locator('#barre.visible').count(), 0);
     await capturer(page, screenshotDir, 'accueil-desktop.png', { fullPage: true });
 
@@ -424,7 +445,7 @@ async function principal() {
       };
     });
     assert.equal(retourVisuel.confirmee, true, 'la marche cochée se colore avant le passage');
-    assert.equal(retourVisuel.astuce, 'Enregistré, compétence suivante.');
+    assert.equal(retourVisuel.astuce, 'Réponse retenue, compétence suivante.');
     await page.locator('.situer-compte', { hasText: '2 / 4' }).waitFor();
     await page.locator('.marche[data-niveau="2"]').dispatchEvent('click');
     await page.locator('.situer-compte', { hasText: '3 / 4' }).waitFor();
@@ -435,7 +456,7 @@ async function principal() {
     // --- Lot 6.2 : l'écran d'encouragement s'intercale avant le résultat --------
     await page.locator('.encourage-passees').waitFor();
     await page.getByText('Il te reste 1 compétence passée dans cette thématique.').waitFor();
-    await page.getByText('Le score est plus juste quand tout est évalué.').waitFor();
+    await page.getByText('Les compétences passées restent hors du calcul. Tu peux les reprendre quand tu le souhaites.').waitFor();
     await capturer(page, screenshotDir, 'encouragement-passees-desktop.png');
     // « Terminer la thématique » rouvre la compétence passée, là où elle a été laissée.
     await page.getByRole('button', { name: 'Terminer la thématique' }).dispatchEvent('click');
@@ -448,11 +469,11 @@ async function principal() {
 
     await page.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     await page.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
-    assert.equal((await page.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '50 %');
+    assert.equal((await page.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '33 %');
 
     // --- Lot 6.3 : la thématique finie replace le score dans sa dimension -------
     assert.equal((await page.locator('.encourage-progression').textContent()).trim(),
-      `${DIM_MULTI.name} : 1 thématique sur 2 évaluée`);
+      `${DIM_MULTI.name} : 1 thématique sur 2 parcourue`);
     assert.equal(await page.locator('.encourage-segment').count(), 2);
     assert.equal(await page.locator('.encourage-segment.faite').count(), 1);
     assert.equal((await page.locator('.encourage-suite').textContent()).trim(),
@@ -460,9 +481,9 @@ async function principal() {
     // Le premier choix de Poursuivre nomme la thématique suivante et son coût.
     const primaire = page.locator('.audit-suite-choix.principal');
     assert.equal(await primaire.count(), 1);
-    assert.match(await primaire.textContent(), /^Continuer avec la suite de cette dimension/);
+    assert.match(await primaire.textContent(), /^Continuer cette dimension/);
     assert.equal((await primaire.locator('small').textContent()).trim(),
-      `Seconde thématique ${DIM_MULTI.id} · ~2 compétences, environ 1 min`);
+      `Prochaine thématique : Seconde thématique ${DIM_MULTI.id} · ~2 compétences, environ 1 min`);
     assert.deepEqual(dernierSnapshot.audit.passees, [`${DIM_MULTI.id}-01-04`],
       'la compétence passée part bien dans le payload');
     assert.match(dernierSnapshot.label, /^Thématique FON, \d+ \S+ \d{4}$/,
@@ -471,9 +492,10 @@ async function principal() {
       'le libellé automatique ne s\'écrit pas dans le champ visible');
     assert.equal(dernierSnapshot.audit.derniere.themeId, `theme-${DIM_MULTI.id}`);
     assert.equal(await page.getByRole('button', { name: 'Évaluer maintenant' }).count(), 1);
-    // Elle revient sur le résultat, une pastille par compétence listée : deux à
-    // travailler, plus la compétence passée.
-    assert.equal(await page.locator('.audit-ligne .pastille-diff').count(), 3);
+    // Les deux compétences à travailler ont une seule liste de sélection. La
+    // compétence passée garde sa ligne distincte pour reprendre son évaluation.
+    assert.equal(await page.locator('#priorites-theme .priorite-ligne').count(), 2);
+    assert.equal(await page.locator('.audit-ligne .pastille-diff').count(), 1);
     assert.ok((await page.locator('.audit-ligne .pastille-diff').allTextContents())
       .includes('Socle fondamental'));
     await capturer(page, screenshotDir, 'resultat-theme-desktop.png');
@@ -561,7 +583,7 @@ async function principal() {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const scrollAvantTheme = await page.evaluate(() => window.scrollY);
     await page.locator('[data-dimension="FON"] .theme[data-theme]').first().dispatchEvent('click');
-    await page.locator('body[data-panneau^="theme:"]').waitFor({ state: 'attached' });
+    await page.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     await page.waitForTimeout(50);
     const scrollApresTheme = await page.evaluate(() => window.scrollY);
     assert.ok(Math.abs(scrollAvantTheme - scrollApresTheme) <= 1);
@@ -574,7 +596,7 @@ async function principal() {
     // Compétence restée intacte pendant l'audit : la cocher depuis la carte doit
     // encore fonctionner, c'est l'usage « exploration libre » du même panneau.
     await page.locator('.etoile[data-competence="FON-02-02"]').dispatchEvent('click');
-    await page.getByText('Un exemple observable pour FON-02-02.').waitFor();
+    await page.locator('.marqueurs-apercu').filter({ hasText: 'Un exemple observable pour FON-02-02.' }).waitFor();
     assert.equal(await page.locator('.marche[data-niveau]').count(), 3);
     // Lot 8.1 : hors évaluation le raccourci n'existe pas, la touche ne s'affiche donc pas.
     assert.equal(await page.locator('.marche-touche').count(), 0);
@@ -588,6 +610,7 @@ async function principal() {
     const definitionAffichee = await page.locator('.panneau-def').textContent();
     assert.equal(/ :/.test(definitionAffichee), false);
     assert.ok(/\u00a0:/.test(definitionAffichee));
+    await page.locator('.marqueurs-details summary').click();
     const motFils = page.locator('.marche-enonce .lex-mot').first();
     assert.equal(await motFils.textContent(), 'fils*');
     // Élision : seul « ancrage » est souligné, l'article reste du texte courant.
@@ -612,7 +635,7 @@ async function principal() {
     // Retour sur la compétence après un détour par le lexique : ses marqueurs se
     // réaffichent, et c'est elle que l'on positionne juste après.
     await page.locator('.etoile[data-competence="FON-02-02"]').dispatchEvent('click');
-    await page.getByText('Un exemple observable pour FON-02-02.').waitFor();
+    await page.locator('.marqueurs-apercu').filter({ hasText: 'Un exemple observable pour FON-02-02.' }).waitFor();
 
     await page.locator('.marche[data-niveau="3"]').dispatchEvent('click');
     await page.locator('#panneau-fermer').dispatchEvent('click');
@@ -643,20 +666,20 @@ async function principal() {
     await page.locator('#detail-retour').dispatchEvent('click');
     await page.locator('#detail-retour').dispatchEvent('click');
     await page.locator('#audit-synthese:not([hidden])').waitFor();
-    assert.equal(await page.getByText('Évalue au moins une thématique pour voir ton score').count(), 0,
+    assert.equal((await page.locator('.niveau-accueil-score').allTextContents()).filter(t => !t.includes('%')).length, 0,
       'le score des niveaux ne dépend plus d\'un audit terminé');
-    await page.getByText('maîtrisées sur 1 thématique évaluée sur 8', { exact: false }).first().waitFor();
+    await page.getByText('maîtrisées parmi les compétences évaluées', { exact: false }).first().waitFor();
     await page.locator('#audit-synthese').dispatchEvent('click');
     await page.getByRole('heading', { name: 'Ton sphérier en un regard' }).waitFor();
-    await page.getByText('sur 8 évaluée', { exact: false }).waitFor();
+    await page.getByText('sur 8 parcourue', { exact: false }).waitFor();
     // Le texte promet des pourcentages : la carte doit en porter, même sur un audit
     // partiel, et dire sur combien de thématiques ils reposent.
     assert.ok(await page.locator('.carte-resultat .ciel-score').count() >= 2,
       'la carte de la synthèse partielle affiche des pourcentages');
-    await page.locator('.carte-resultat .ciel-dimension-compte', { hasText: 'maîtrisées sur 1/2 thématiques' }).waitFor();
-    await page.locator('.carte-resultat .ciel-categorie-meta', { hasText: 'maîtrisées sur 1/3 thématiques' }).waitFor();
+    await page.locator('.carte-resultat .ciel-dimension-compte', { hasText: /\d+ % maîtrisées sur \d+ % évaluées/ }).first().waitFor();
+    await page.locator('.carte-resultat .ciel-categorie-meta', { hasText: /\d+ % maîtrisées sur \d+ % évaluées/ }).first().waitFor();
     // Un territoire dont rien n'est évalué le dit, au lieu d'afficher 0 %.
-    assert.ok(await page.locator('.carte-resultat .ciel-dimension-compte', { hasText: 'Pas encore évalué' }).count() >= 1);
+    assert.ok(await page.locator('.carte-resultat .ciel-dimension-compte', { hasText: 'Non évalué · 0 % évaluées' }).count() >= 1);
     await capturer(page, screenshotDir, 'synthese-partielle-desktop.png');
 
     // Le zoom de catégorie doit dire exactement la même chose que la carte : deux
@@ -664,7 +687,7 @@ async function principal() {
     // un score et l'autre rien.
     const scoreCarte = (await page.locator('.carte-resultat [data-ouvrir="FON"] .ciel-dimension-compte')
       .textContent()).trim();
-    assert.match(scoreCarte, /^\d+ % maîtrisées sur 1\/2 thématiques · \d+\/6 évaluées$/);
+    assert.match(scoreCarte, /^\d+ % maîtrisées sur \d+ % évaluées$/);
     await page.locator('#panneau-fermer').dispatchEvent('click');
     await page.locator('#ciel [data-explorer-categorie="COACH"]').dispatchEvent('click');
     await page.locator('[data-dimension="FON"]').waitFor();
@@ -674,7 +697,7 @@ async function principal() {
       'le zoom de catégorie et la carte affichent le même score');
     // Le pourcentage remonte aussi sur l'onglet de la catégorie et sur son en-tête.
     assert.equal(await page.locator('[data-tab-categorie="COACH"] .syn-pct').count(), 1);
-    await page.locator('.categorie-detail-entete small', { hasText: 'maîtrisées sur 1/3 thématiques' }).waitFor();
+    await page.locator('.categorie-detail-entete small', { hasText: /\d+ % maîtrisées sur \d+ % évaluées/ }).waitFor();
     await capturer(page, screenshotDir, 'zoom-categorie-partiel-desktop.png');
     await page.locator('#detail-retour').dispatchEvent('click');
     await page.locator('#ciel:not([hidden])').waitFor();
@@ -799,14 +822,14 @@ async function principal() {
     assert.equal(await resultatPage.locator('.carte-resultat .ciel-categorie').count(), 3);
     assert.equal(await resultatPage.locator('.carte-resultat .niveau-accueil').count(), 3);
     await capturer(resultatPage, screenshotDir, 'resultat-avant-priorites-desktop.png');
-    await resultatPage.getByRole('button', { name: 'Choisir mes trois priorités' }).click();
-    await resultatPage.getByRole('heading', { name: 'Sélectionne tes principales zones de progression' }).waitFor();
-    assert.equal(await resultatPage.locator('.audit-zone').count(), 5);
-    const options = resultatPage.locator('.audit-competence');
-    await options.nth(0).dispatchEvent('click');
-    await options.nth(1).dispatchEvent('click');
-    await options.nth(2).dispatchEvent('click');
-    await resultatPage.locator('#audit-suite').dispatchEvent('click');
+    await resultatPage.getByRole('button', { name: 'Mes priorités', exact: true }).click();
+    await resultatPage.getByRole('heading', { name: 'Organiser mes priorités', exact: true }).waitFor();
+    await resultatPage.locator('[data-priority-tab=other]').click();
+    await resultatPage.locator('[data-priority-level]').selectOption('1');
+    for (let i = 0; i < 3; i++) {
+      await resultatPage.locator('[data-prio-action="add"]').first().click();
+    }
+    await resultatPage.locator('[data-prio-action="back"]').click();
     await resultatPage.getByRole('heading', { name: 'Ton sphérier en un regard' }).waitFor();
     assert.equal(await resultatPage.locator('.priorite-marque').count() > 0, true);
 
@@ -876,283 +899,8 @@ async function principal() {
     await resultatPage.locator('#panneau-titre', { hasText: 'Professionnel établi' }).waitFor();
     assert.ok(await resultatPage.locator('.syn-comp').count() > 0);
 
-    // --- Priorités : seulement des compétences réellement situées ---------------
-    const priorites = await navigateur.newPage({ viewport: { width: 1280, height: 700 } });
-    await priorites.goto(`http://127.0.0.1:${adresse.port}/?c=00000000-0000-4000-8000-000000000004`);
-    await priorites.locator('#audit-synthese:not([hidden])').waitFor();
-    await priorites.locator('#audit-synthese').dispatchEvent('click');
-    await priorites.getByRole('button', { name: 'Choisir mes trois priorités' }).click();
-    await priorites.getByRole('heading', { name: 'Sélectionne tes principales zones de progression' }).waitFor();
-    // Deux thématiques entamées, cinq compétences situées entre 1 et 2. La sixième,
-    // jamais évaluée, ne doit pas être proposée comme priorité.
-    assert.equal(await priorites.locator('.audit-zone').count(), 2);
-    assert.equal(await priorites.locator('.audit-competence').count(), 5);
-    assert.equal(await priorites.locator('.audit-competence-niveau', { hasText: 'À évaluer' }).count(), 0,
-      'une compétence jamais située ne peut pas devenir une priorité');
-    assert.equal(await priorites.getByText(`Je sais mobiliser la compétence ${DIM_MULTI.id}-02-02.`).count(), 0);
-
-    // --- Lot 7 : priorités de thématique ---------------------------------------
-    // Le membre 0004 a quatre compétences situées entre 1 et 2 dans sa première
-    // thématique : de quoi cocher trois priorités et se voir refuser la quatrième.
-    const prioTheme = await navigateur.newPage({ viewport: { width: 1280, height: 900 } });
-    await prioTheme.goto(`http://127.0.0.1:${adresse.port}/?c=00000000-0000-4000-8000-000000000004`);
-    await prioTheme.locator('#ciel:not([hidden])').waitFor();
-    await prioTheme.locator('#audit-cta').dispatchEvent('click');
-    await prioTheme.locator(`[data-choix-dimension="${DIM_MULTI.id}"]`).dispatchEvent('click');
-    await prioTheme.locator(`[data-evaluer-theme="theme-${DIM_MULTI.id}"]`).dispatchEvent('click');
-    // La thématique est déjà complète : on arrive droit sur son résultat.
-    await prioTheme.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
-    await prioTheme.getByText('Tes priorités pour cette thématique', { exact: true }).waitFor();
-    const casesTheme = prioTheme.locator('#priorites-theme .prio-case');
-    assert.equal(await casesTheme.count(), 4, 'les quatre compétences non maîtrisées sont proposées');
-    // De la moins maîtrisée à la plus maîtrisée : les deux « Je ne maîtrise pas du
-    // tout » passent devant les deux « Je dois m'améliorer ».
-    assert.deepEqual(
-      (await prioTheme.locator('#priorites-theme .prio-niveau').allTextContents()).map((t) => t.trim()),
-      ['Je ne maîtrise pas du tout', 'Je ne maîtrise pas du tout', "Je dois m'améliorer", "Je dois m'améliorer"],
-    );
-    await casesTheme.nth(0).check();
-    assert.match(await prioTheme.locator('#priorites-theme-compteur').textContent(), /^1 \/ 3/);
-    await casesTheme.nth(1).check();
-    await casesTheme.nth(2).check();
-    assert.match(await prioTheme.locator('#priorites-theme-compteur').textContent(), /^3 \/ 3/);
-    // La quatrième est refusée, la case revient d'elle-même et le message le dit.
-    // `.check()` exigerait que la case reste cochée : ici elle doit revenir seule.
-    await casesTheme.nth(3).click();
-    assert.equal(await casesTheme.nth(3).isChecked(), false, 'la quatrième coche est refusée');
-    await prioTheme.getByText('Trois priorités au maximum.', { exact: false }).waitFor();
-    assert.match(await prioTheme.locator('#priorites-theme-compteur').textContent(), /^3 \/ 3/);
-
-    // Enregistrement différé : deux secondes après le dernier geste, les priorités
-    // sont parties sans que le membre ait rien cliqué d'autre.
-    await prioTheme.waitForTimeout(2400);
-    assert.equal(dernierSnapshot.priorites.themes[`theme-${DIM_MULTI.id}`].length, 3,
-      'les priorités cochées partent toutes seules après deux secondes');
-    assert.deepEqual(dernierSnapshot.priorites.classement.slice().sort(),
-      dernierSnapshot.priorites.themes[`theme-${DIM_MULTI.id}`].slice().sort(),
-      'le classement reprend les priorités de thématique tant qu\'aucune dimension n\'est consolidée');
-    assert.deepEqual(dernierSnapshot.selections.current.slice().sort(),
-      dernierSnapshot.priorites.classement.slice().sort(),
-      'les trois du classement deviennent les trois cibles du mois');
-    assert.equal(await prioTheme.locator('#barre.visible').count(), 0,
-      'la barre d\'enregistrement se referme après l\'envoi différé');
-    // La fiche se déplie sur place, sans quitter l'écran de résultat.
-    await prioTheme.locator('#priorites-theme summary').first().click();
-    await prioTheme.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
-    assert.ok(await prioTheme.locator('#priorites-theme .prio-detail').first().isVisible());
-    await capturer(prioTheme, screenshotDir, 'priorites-theme-desktop.png', { fullPage: true });
-    // « Je choisirai plus tard » replie la section sans perdre les coches.
-    await prioTheme.getByRole('button', { name: 'Je choisirai plus tard' }).click();
-    assert.equal(await prioTheme.locator('#priorites-theme .prio-case').count(), 0);
-    await prioTheme.getByRole('button', { name: 'Choisir maintenant' }).click();
-    assert.equal(await prioTheme.locator('#priorites-theme .prio-case:checked').count(), 3);
-
-    await prioTheme.locator('[data-suite="theme"]').dispatchEvent('click');
-    await prioTheme.locator('body[data-panneau="choix-theme"]').waitFor({ state: 'attached' });
-
-    // --- Lot 7 : consolidation par dimension -----------------------------------
-    // Seconde thématique de la dimension : il y reste une compétence à situer. Une fois
-    // faite, la dimension est bouclée et sa consolidation devient accessible.
-    await prioTheme.locator(`[data-evaluer-theme="theme-${DIM_MULTI.id}-2"]`).dispatchEvent('click');
-    await prioTheme.locator('.situer-compte', { hasText: '2 / 2' }).waitFor();
-    await prioTheme.locator('.marche[data-niveau="1"]').dispatchEvent('click');
-    await prioTheme.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
-    await prioTheme.locator('#priorites-theme .prio-case').first().check();
-    await prioTheme.locator('#audit-voir-dimension').click();
-    await prioTheme.getByRole('heading', { name: 'Résultat de la dimension' }).waitFor();
-
-    await prioTheme.getByText('Tes 3 priorités pour cette dimension', { exact: true }).waitFor();
-    const casesDim = prioTheme.locator('#priorites-dimension .prio-case');
-    // Quatre priorités de thématique : rien à compléter, et rien de pré-coché puisqu'il
-    // y en a plus de trois. Elles restent groupées par thématique.
-    assert.equal(await casesDim.count(), 4);
-    assert.equal(await prioTheme.locator('#priorites-dimension .prio-groupe').count(), 2);
-    assert.equal(await prioTheme.locator('#priorites-dimension .prio-proposee').count(), 0);
-    assert.match(await prioTheme.locator('#priorites-dimension-compteur').textContent(), /^0 \/ 3/);
-
-    // Lire une définition ne coche pas la priorité : le mot est dans le label de la case,
-    // et c'est le comportement natif du label qu'il faut désamorcer, pas un gestionnaire.
-    // Un mot du lexique dans un énoncé de priorité vit à l'intérieur du `<label>` qui
-    // porte la case : cliquer dessus pour lire la définition cocherait la priorité par
-    // le comportement natif du label. Le référentiel de test n'étoile aucun NOM de
-    // compétence, et sur cet écran le terme est de toute façon déjà consommé par la
-    // fiche de la ligne précédente : on pose donc le cas à la main.
-    await prioTheme.evaluate(() => {
-      const nom = document.querySelector('#priorites-dimension .prio-nom');
-      nom.innerHTML = '<span class="lex-mot" data-terme="ancrage">ancrage<sup>*</sup></span>';
-    });
-    const ligneLexique = prioTheme.locator('#priorites-dimension .prio-ligne').first();
-    assert.equal(await ligneLexique.locator('.prio-case').isChecked(), false);
-    await ligneLexique.locator('.prio-nom .lex-mot').click();
-    await prioTheme.locator('.lex-bulle').waitFor();
-    assert.equal(await ligneLexique.locator('.prio-case').isChecked(), false,
-      'lire une définition ne coche pas la priorité');
-    await prioTheme.keyboard.press('Escape');
-    await prioTheme.locator('.lex-bulle').waitFor({ state: 'detached' });
-
-    await casesDim.nth(0).check();
-    await casesDim.nth(1).check();
-    await casesDim.nth(2).check();
-    assert.match(await prioTheme.locator('#priorites-dimension-compteur').textContent(), /^3 \/ 3/);
-    await casesDim.nth(3).click();
-    assert.equal(await casesDim.nth(3).isChecked(), false, 'la quatrième retenue est refusée');
-    await prioTheme.getByText('Trois priorités au maximum pour cette dimension.', { exact: false }).waitFor();
-    await capturer(prioTheme, screenshotDir, 'priorites-dimension-desktop.png', { fullPage: true });
-
-    const avantConsolidation = nbSnapshots;
-    await prioTheme.getByRole('button', { name: 'Valider mes priorités' }).click();
-    await prioTheme.waitForFunction((n) => true, null);
-    await prioTheme.waitForTimeout(500);
-    assert.ok(nbSnapshots > avantConsolidation, 'valider enregistre la consolidation');
-    assert.equal(dernierSnapshot.priorites.dimensions[DIM_MULTI.id].length, 3);
-    assert.deepEqual(dernierSnapshot.priorites.classement.slice().sort(),
-      dernierSnapshot.priorites.dimensions[DIM_MULTI.id].slice().sort(),
-      'la quatrième priorité sort du classement');
-    assert.deepEqual(dernierSnapshot.selections.current.slice().sort(),
-      dernierSnapshot.priorites.dimensions[DIM_MULTI.id].slice().sort());
-    assert.equal(dernierSnapshot.selections.later.length, 1,
-      'la priorité non retenue reste pour plus tard');
-
-    // --- Lot 7 : écran de récap et classement réordonnable ---------------------
-    await prioTheme.getByRole('heading', { name: `Récap après ${DIM_MULTI.name}` }).waitFor();
-    assert.equal(await prioTheme.locator('#recap-classement .rang').count(), 3);
-    assert.equal(await prioTheme.locator('#recap-classement .rang.rang-mois').count(), 3,
-      'les trois premières sont marquées « ce mois-ci »');
-    assert.equal(await prioTheme.locator('.rang-marque').count(), 3);
-    // Score de la dimension et score global partiel, tous deux affichés.
-    assert.equal(await prioTheme.locator('.recap-score').count(), 2);
-    assert.match(await prioTheme.locator('.recap-score').last().textContent(),
-      /maîtrisées sur 6 compétences évaluées sur 12/);
-    // Chaque ligne porte son origine : dimension puis thématique.
-    assert.ok((await prioTheme.locator('#recap-classement .prio-origine').first().textContent())
-      .includes(DIM_MULTI.name));
-    // La première flèche « monter » est désactivée, la dernière « descendre » aussi.
-    assert.equal(await prioTheme.locator('#recap-classement .rang').first().locator('[data-monter]').isDisabled(), true);
-    assert.equal(await prioTheme.locator('#recap-classement .rang').last().locator('[data-descendre]').isDisabled(), true);
-    await capturer(prioTheme, screenshotDir, 'recap-dimension-desktop.png', { fullPage: true });
-
-    const ordreAvant = await prioTheme.locator('#recap-classement .rang').evaluateAll((lignes) => lignes.map((l) => l.dataset.rang));
-    await prioTheme.locator(`[data-rang="${ordreAvant[0]}"] [data-descendre]`).click();
-    const ordreApres = await prioTheme.locator('#recap-classement .rang').evaluateAll((lignes) => lignes.map((l) => l.dataset.rang));
-    assert.deepEqual(ordreApres, [ordreAvant[1], ordreAvant[0], ordreAvant[2]],
-      'la flèche bas échange la ligne avec la suivante');
-
-    const avantClassement = nbSnapshots;
-    await prioTheme.getByRole('button', { name: 'Enregistrer mon classement' }).click();
-    await prioTheme.waitForTimeout(600);
-    assert.ok(nbSnapshots > avantClassement);
-    assert.deepEqual(dernierSnapshot.priorites.classement, ordreApres,
-      'le classement part dans le snapshot dans l\'ordre affiché');
-    assert.deepEqual(dernierSnapshot.selections.current, ordreApres,
-      'les trois premières du classement sont les trois cibles du mois');
-    // Aller-retour complet : ce que le serveur renvoie doit annuler « modifié ». Une
-    // normalisation qui diffère d'un côté laisserait la barre allumée pour toujours.
-    assert.equal(await prioTheme.locator('#barre.visible').count(), 0,
-      'après enregistrement, plus rien n\'est signalé comme modifié');
-
-    // --- Lot 7 : Mon mois et synthèse globale ----------------------------------
-    await prioTheme.locator('#panneau-fermer').dispatchEvent('click');
-    await prioTheme.locator('#btn-mois').dispatchEvent('click');
-    await prioTheme.getByRole('heading', { name: 'Mon mois' }).waitFor();
-    assert.equal(await prioTheme.locator('.sel-item.cible').count(), 3);
-    await prioTheme.getByText(`Ce mois-ci — 3/${MAX_CIBLES_MAINTENANT}`, { exact: true }).waitFor();
-    // Chaque ligne porte son origine : dimension puis thématique.
-    assert.ok((await prioTheme.locator('.sel-item.cible .sel-nom small').first().textContent()).includes('›'));
-    // Et l'ordre affiché est celui du classement.
-    assert.deepEqual(
-      await prioTheme.locator('.sel-item.cible [data-aller]').evaluateAll((boutons) => boutons.map((b) => b.dataset.aller)),
-      ordreApres);
-    await capturer(prioTheme, screenshotDir, 'mon-mois-desktop.png', { fullPage: true });
-
-    // La fiche d'une compétence reste cohérente avec le classement : « Garder pour
-    // plus tard » la fait descendre sous les trois du mois au lieu d'écrire `later`
-    // dans le dos du classement.
-    await prioTheme.locator(`.sel-item.cible [data-aller="${ordreApres[0]}"]`).click();
-    await prioTheme.locator('#btn-plus-tard').click();
-    await prioTheme.locator('#btn-mois').dispatchEvent('click');
-    await prioTheme.getByRole('heading', { name: 'Mon mois' }).waitFor();
-    const apresPlusTard = await prioTheme.locator('.sel-item.cible [data-aller]')
-      .evaluateAll((boutons) => boutons.map((b) => b.dataset.aller));
-    assert.equal(apresPlusTard.includes(ordreApres[0]), false,
-      'gardée pour plus tard, elle sort des trois du mois');
-    assert.equal(apresPlusTard.length, 2);
-
-    await prioTheme.getByRole('button', { name: 'Réordonner', exact: true }).click();
-    await prioTheme.getByRole('heading', { name: `Récap après ${DIM_MULTI.name}` }).waitFor();
-
-    // Depuis le récap, la synthèse ne propose plus sa propre sélection.
-    await prioTheme.locator('[data-suite="synthese"]').dispatchEvent('click');
-    await prioTheme.getByRole('heading', { name: 'Ton sphérier en un regard' }).waitFor();
-    assert.equal(await prioTheme.getByRole('button', { name: 'Choisir mes trois priorités' }).count(), 0,
-      'un classement existe : la synthèse renvoie vers lui');
-    await prioTheme.getByRole('button', { name: 'Voir mon classement' }).click();
-    await prioTheme.getByRole('heading', { name: 'Ton classement', exact: true }).waitFor();
-    // Deux lignes : la troisième vient d'être gardée pour plus tard depuis sa fiche.
-    assert.equal(await prioTheme.locator('#recap-classement .rang').count(), 2);
-    // Mode global : un seul score, celui du sphérier entier.
-    assert.equal(await prioTheme.locator('.recap-score').count(), 1);
-    await capturer(prioTheme, screenshotDir, 'classement-global-desktop.png', { fullPage: true });
-
-    // Retirer une ligne la sort du classement et de « ce mois-ci ».
-    await prioTheme.locator(`[data-rang="${ordreApres[2]}"] [data-retirer-rang]`).click();
-    assert.equal(await prioTheme.locator('#recap-classement .rang').count(), 1);
-    assert.equal(await prioTheme.locator('#recap-classement .rang.rang-mois').count(), 1);
-
-    // --- Lot 7 : rechargement complet, le classement est retrouvé --------------
-    // Nouvel onglet, aucun brouillon local : tout doit venir du snapshot relu.
-    const relecture = await navigateur.newPage({ viewport: { width: 1280, height: 900 } });
-    await relecture.goto(`http://127.0.0.1:${adresse.port}/?c=00000000-0000-4000-8000-000000000003`);
-    await relecture.locator('#ciel:not([hidden])').waitFor();
-    await relecture.locator('#btn-mois').dispatchEvent('click');
-    await relecture.getByRole('heading', { name: 'Mon mois' }).waitFor();
-    assert.deepEqual(
-      await relecture.locator('.sel-item.cible [data-aller]').evaluateAll((boutons) => boutons.map((b) => b.dataset.aller)),
-      ordreApres, 'le classement enregistré revient dans le même ordre après rechargement');
-    await relecture.getByRole('button', { name: 'Réordonner', exact: true }).click();
-    await relecture.getByRole('heading', { name: /Récap après|Ton classement/ }).waitFor();
-    assert.equal(await relecture.locator('#recap-classement .rang').count(), 3);
-    await relecture.close();
-
-    // --- Lot 7 : le récap sur un téléphone -------------------------------------
-    const recapMobile = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
-    await recapMobile.goto(`http://127.0.0.1:${adresse.port}/?c=00000000-0000-4000-8000-000000000003`);
-    await recapMobile.locator('#ciel:not([hidden])').waitFor();
-    await recapMobile.locator('#btn-mois').dispatchEvent('click');
-    await recapMobile.getByRole('button', { name: 'Réordonner', exact: true }).click();
-    await recapMobile.getByRole('heading', { name: /Récap après|Ton classement/ }).waitFor();
-    assert.equal(await recapMobile.locator('#recap-classement .rang').count(), 3);
-    // Le glisser-déposer n'existe pas au doigt : les flèches, elles, sont partout.
-    assert.equal(await recapMobile.locator('.rang-poignee').count(), 0);
-    assert.equal(await recapMobile.locator('#recap-classement [data-monter]').count(), 3);
-    assert.equal((await mesurerColonnes(recapMobile)).empilees, true, 'en 390x844 le récap s\'empile');
-    assert.ok(await recapMobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    assert.ok(await recapMobile.locator('#panneau-corps').evaluate((element) => element.scrollWidth <= element.clientWidth),
-      'le corps du panneau ne défile pas horizontalement');
-    // Cibles tactiles : les flèches et « Retirer » tiennent les 44 px.
-    const hauteurs = await recapMobile.locator('#recap-classement .rang').first()
-      .locator('button').evaluateAll((boutons) => boutons.map((b) => Math.round(b.getBoundingClientRect().height)));
-    assert.ok(hauteurs.every((h) => h >= 44), `cibles tactiles trop petites : ${hauteurs.join(', ')}`);
-    await capturer(recapMobile, screenshotDir, 'recap-dimension-mobile.png', { fullPage: true });
-    await recapMobile.close();
-
-    // --- Lot 7 : les « maintenant » d'avant le classement ne s'évaporent pas -----
-    const ancien = await navigateur.newPage({ viewport: { width: 1280, height: 900 } });
-    await ancien.goto(`http://127.0.0.1:${adresse.port}/?c=00000000-0000-4000-8000-000000000020`);
-    await ancien.locator('#ciel:not([hidden])').waitFor();
-    await ancien.locator('#audit-cta').dispatchEvent('click');
-    await ancien.locator(`[data-choix-dimension="${DIM_MULTI.id}"]`).dispatchEvent('click');
-    await ancien.locator(`[data-evaluer-theme="theme-${DIM_MULTI.id}"]`).dispatchEvent('click');
-    await ancien.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
-    // Une seule priorité cochée : le classement ne tient qu'une ligne, les trois anciennes
-    // cibles doivent donc toutes se retrouver en attente, et dans leur ordre d'origine.
-    await ancien.locator('#priorites-theme .prio-case').first().check();
-    await ancien.waitForTimeout(2400);
-    assert.equal(dernierSnapshot.priorites.classement.length, 1);
-    assert.deepEqual(dernierSnapshot.selections.current, dernierSnapshot.priorites.classement,
-      'le classement reste la seule source du mois');
-    assert.deepEqual(dernierSnapshot.selections.later.slice(0, 3), ANCIENNES_CIBLES,
-      'les anciennes cibles passent en tête de la file d\'attente au lieu de disparaître');
-    await ancien.close();
+    // Unified priorities are exercised in tests/priorites-ui.js, including all
+    // former theme/dimension/ranking paths, migration, replacement and persistence.
 
     // --- Lot 8.6 : la fin complète de l'audit ouvre la synthèse ------------------
     const fin = await navigateur.newPage({ viewport: { width: 1280, height: 900 } });
@@ -1164,16 +912,13 @@ async function principal() {
     await fin.locator(`[data-evaluer-theme="theme-${derniereDim.id}"]`).dispatchEvent('click');
     await fin.locator('.situer-compte', { hasText: '1 / 1' }).waitFor();
     await fin.locator('.marche[data-niveau="3"]').dispatchEvent('click');
-    // Plus de résultat de thématique : la dernière thématique du référentiel ouvre la
-    // carte entière.
-    await fin.getByRole('heading', { name: 'Ton sphérier en un regard' }).waitFor();
-    assert.equal(await fin.getByRole('heading', { name: 'Résultat de la thématique' }).count(), 0);
-    assert.match(await fin.locator('.carte-resultat-complet').textContent(),
-      /^Audit complet · \d+ % de maîtrise$/);
-    // Le classement existe : c'est lui que le bouton primaire ouvre.
-    await fin.getByRole('button', { name: 'Voir mon classement' }).click();
-    await fin.getByRole('heading', { name: 'Ton classement', exact: true }).waitFor();
-    assert.equal(await fin.locator('#recap-classement .rang').count(), 1);
+    // La dernière thématique laisse organiser ses choix et propose le suivi.
+    await fin.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
+    assert.match(await fin.locator('.audit-vers-suivi').textContent(),/Ton audit est terminé/);
+    assert.equal(await fin.locator('[data-suite=suivi]').count(),1);
+    await fin.locator('[data-ouvrir-priorites]').click();
+    await fin.getByRole('heading', { name: 'Organiser mes priorités', exact: true }).waitFor();
+    assert.equal(await fin.locator('.priorite-rang').count(), 1);
     await capturer(fin, screenshotDir, 'audit-complet-desktop.png', { fullPage: true });
     await fin.close();
 
@@ -1187,7 +932,7 @@ async function principal() {
     await resultatMobile.goto(`http://127.0.0.1:${adresse.port}/?c=00000000-0000-4000-8000-000000000002`);
     await resultatMobile.locator('#audit-cta').dispatchEvent('click');
     await resultatMobile.getByRole('heading', { name: 'Ton sphérier en un regard' }).waitFor();
-    await resultatMobile.getByRole('button', { name: 'Choisir mes trois priorités' }).waitFor();
+    await resultatMobile.getByRole('button', { name: 'Mes priorités', exact: true }).waitFor();
     assert.ok(await resultatMobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
     const mobile = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
@@ -1233,7 +978,7 @@ async function principal() {
     // Une compétence passée : l'encouragement s'intercale, ici on choisit le résultat.
     await mobile.locator('.encourage-passees').waitFor();
     await capturer(mobile, screenshotDir, 'encouragement-passees-mobile.png');
-    await mobile.getByRole('button', { name: 'Voir mon résultat quand même' }).dispatchEvent('click');
+    await mobile.getByRole('button', { name: 'Voir mon résultat' }).dispatchEvent('click');
     await mobile.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     await mobile.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
     // Le fil d'Ariane s'arrête avant « Agrandir » et la croix au lieu de passer dessous.
@@ -1270,7 +1015,7 @@ async function principal() {
     await mobile.locator('.situer-compte', { hasText: '2 / 2' }).waitFor();
     await mobile.getByRole('button', { name: 'Suivante →' }).dispatchEvent('click');
     await mobile.getByText('Il te reste 2 compétences passées dans cette thématique.').waitFor();
-    await mobile.getByRole('button', { name: 'Voir mon résultat quand même' }).dispatchEvent('click');
+    await mobile.getByRole('button', { name: 'Voir mon résultat' }).dispatchEvent('click');
     await mobile.getByRole('heading', { name: 'Résultat de la thématique' }).waitFor();
     assert.deepEqual(dernierSnapshot.audit.passees.slice().sort(),
       [`${DIM_MULTI.id}-01-04`, `${DIM_MULTI.id}-02-01`, `${DIM_MULTI.id}-02-02`].sort());
@@ -1353,8 +1098,8 @@ async function principal() {
     assert.deepEqual(ordreMarches.map((m) => m.niveau), [3, 2, 1]);
     assert.ok(ordreMarches[0].haut < ordreMarches[1].haut && ordreMarches[1].haut < ordreMarches[2].haut,
       'les marches se suivent de haut en bas dans l\'ordre 3, 2, 1');
-    assert.ok(ordreMarches[0].gauche > ordreMarches[1].gauche && ordreMarches[1].gauche > ordreMarches[2].gauche,
-      'l\'escalier descend vers la gauche');
+    assert.ok(ordreMarches.every(m => m.gauche === ordreMarches[0].gauche),
+      'les réponses fixes sont alignées pour rester lisibles sur mobile');
 
     // --- Enregistrement en échec, puis Réessayer -----------------------------
     // Le résultat reste affiché depuis le brouillon local, et le libellé automatique
@@ -1366,7 +1111,7 @@ async function principal() {
     await annulation.locator('.situer-compte', { hasText: '4 / 4' }).waitFor();
     await annulation.locator('.marche[data-niveau="3"]').dispatchEvent('click');
     // La première compétence est restée passée : l'encouragement passe avant le résultat.
-    await annulation.getByRole('button', { name: 'Voir mon résultat quand même' }).dispatchEvent('click');
+    await annulation.getByRole('button', { name: 'Voir mon résultat' }).dispatchEvent('click');
     await annulation.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     await annulation.locator('.audit-echec').waitFor();
     await annulation.getByRole('button', { name: "Réessayer l'enregistrement" }).waitFor();
@@ -1389,7 +1134,7 @@ async function principal() {
     await annulation.locator('.marche[data-niveau="2"]').dispatchEvent('click');
     await annulation.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     assert.equal((await annulation.locator('.encourage-progression').textContent()).trim(),
-      `${DIM_MULTI.name} : 2 thématiques sur 2 évaluées`);
+      `${DIM_MULTI.name} : 2 thématiques sur 2 parcourues`);
     assert.equal((await annulation.locator('.encourage-suite').textContent()).trim(),
       'Dimension complète ! Tu peux voir ton résultat de dimension.');
     assert.equal(await annulation.locator('.encourage-segment.faite').count(), 2);
@@ -1459,7 +1204,7 @@ async function principal() {
 
     const cible = mobileBarre.getByRole('button', { name: 'Reprendre mon audit' });
     await cible.waitFor();
-    await mobileBarre.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await cible.scrollIntoViewIfNeeded();
     await mobileBarre.waitForTimeout(80);
     const atteignable = await mobileBarre.evaluate(() => {
       const bouton = document.getElementById('audit-cta');
@@ -1517,12 +1262,10 @@ async function principal() {
     await zoom.getByRole('heading', { name: 'Résultat de la dimension' }).waitFor();
     assert.equal(nbSnapshots - avantZoom, 2,
       'un enregistrement à la frontière de thématique, un à la fin de la dimension');
-    // La section priorités est alimentée par les compétences les plus faibles : aucune
-    // priorité de thématique n'a pu être cochée, elles arrivent donc toutes « proposée ».
+    // La dimension renvoie vers la liste commune sans choisir à la place du membre.
     await zoom.locator('#priorites-dimension').waitFor();
-    assert.equal(await zoom.locator('#priorites-dimension .prio-proposee').count(), 3);
-    assert.equal(await zoom.locator('#priorites-dimension .prio-case:checked').count(), 3,
-      'trois propositions, donc trois cases déjà cochées à confirmer');
+    assert.equal(await zoom.locator('#priorites-dimension [data-ouvrir-priorites]').count(), 1);
+    assert.equal(await zoom.locator('#priorites-dimension input[type="checkbox"]').count(), 0);
 
     // Le bandeau de confirmation se pose sous l'en-tête du panneau : il recouvrait le
     // titre, le fil d'Ariane et la croix de fermeture pendant ses quatre secondes.
@@ -1643,7 +1386,7 @@ async function principal() {
       // dans le viewport ET dans la zone visible du corps. Une compétence longue impose
       // de défiler, jamais de renoncer à voir une marche.
       const marchesEnBas = await pageLisibilite.evaluate(() => {
-        const corps = document.getElementById('panneau-corps').getBoundingClientRect();
+        const corps = document.getElementById('situer-reponses').getBoundingClientRect();
         return [...document.querySelectorAll('.marche')].map((marche) => {
           const m = marche.getBoundingClientRect();
           return { top: Math.round(m.top), bottom: Math.round(m.bottom), corpsHaut: Math.round(corps.top), corpsBas: Math.round(corps.bottom) };
@@ -1704,12 +1447,17 @@ async function principal() {
     // b) La définition répète le terme : rappel discret, pas un second lien.
     assert.equal(await lexique.locator('.panneau-def .lex-mot').count(), 0);
     assert.equal(await lexique.locator('.panneau-def .lex-rappel').count(), 1);
-    // c) L'énoncé de la liste porte son propre terme, rendu en span : un bouton dans un
-    // bouton n'est pas du HTML valide et le navigateur le sortirait de son parent.
+    // Le lexique est un bouton autonome dans une ligne non interactive. Le focus
+    // clavier ouvre la même définition que le clic et le survol.
     const motListe = lexique.locator('.comp-nom .lex-mot');
     assert.equal(await motListe.count(), 1);
     assert.equal(await motListe.textContent(), 'fils*');
-    assert.equal(await motListe.evaluate((el) => el.tagName), 'SPAN');
+    assert.equal(await motListe.evaluate((el) => el.tagName), 'BUTTON');
+    await motListe.focus();
+    await lexique.locator('.lex-bulle[role="dialog"]').waitFor();
+    assert.equal(await lexique.locator('.lex-bulle-terme').textContent(), 'Fils');
+    await lexique.keyboard.press('Escape');
+    await lexique.locator('.lex-bulle').waitFor({ state: 'detached' });
     assert.equal(await lexique.locator('.comp-nom .lex-rappel').count(), 1,
       "« ancrage » est déjà pris par le titre : la liste n'en garde qu'un rappel");
     await capturer(lexique, screenshotDir, 'lexique-theme-desktop.png');
@@ -1739,7 +1487,7 @@ async function principal() {
     await lexique.locator('.marche[data-niveau="1"]').dispatchEvent('click');
     await lexique.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     assert.equal(await lexique.locator('.audit-bilan-nom .lex-mot').count(), 1);
-    const motResultat = lexique.locator('.audit-ligne-nom .lex-mot');
+    const motResultat = lexique.locator('.priorite-ligne h4 .lex-mot');
     assert.equal(await motResultat.count(), 1);
     assert.equal(await motResultat.textContent(), 'fils*');
     assert.equal(await motResultat.evaluate((el) => el.tagName), 'BUTTON',
@@ -1780,7 +1528,7 @@ async function principal() {
     await lancer.waitFor();
     assert.match((await lancer.textContent()).trim(), /^Évaluer cette thématique · 4 compétences/);
     // La liste reste consultable à côté du bouton : c'est le mode exploration.
-    assert.equal(await constellation.locator('.comp-item[data-competence]').count(), 4);
+    assert.equal(await constellation.locator('.comp-ouvrir[data-competence]').count(), 4);
     const avantConstellation = nbSnapshots;
     await lancer.dispatchEvent('click');
     await constellation.locator('body[data-panneau="situer"]').waitFor({ state: 'attached' });
@@ -1804,11 +1552,7 @@ async function principal() {
     // résultat à la largeur de l'évaluation.
     await constellation.locator('#panneau-fermer').dispatchEvent('click');
     await constellation.locator(`[data-dimension="${DIM_MULTI.id}"] .theme[data-theme]`).first().dispatchEvent('click');
-    await constellation.locator('body[data-panneau^="theme:"]').waitFor({ state: 'attached' });
-    const revoir = constellation.locator('#theme-evaluer');
-    assert.match((await revoir.textContent()).trim(), /^Revoir mes positionnements · 4 compétences/);
-    // « Voir le résultat » mène au résultat, et le panneau prend bien son étiquette.
-    await constellation.locator('#theme-resultat').dispatchEvent('click');
+    // Une thématique terminée ouvre maintenant directement son bilan.
     await constellation.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
     assert.equal(await constellation.locator('body').getAttribute('data-panneau'), 'resultat-theme',
       'l\'étiquette du panneau ne doit plus être écrasée par celle de l\'évaluation');
@@ -1822,7 +1566,7 @@ async function principal() {
       'une thématique complète rouverte depuis « Choisis une thématique » montre son résultat');
     await constellation.locator('#panneau-fermer').dispatchEvent('click');
     await constellation.locator(`[data-dimension="${DIM_MULTI.id}"] .theme[data-theme]`).first().dispatchEvent('click');
-    await constellation.locator('#theme-evaluer').dispatchEvent('click');
+    await constellation.locator('#audit-modifier-theme').dispatchEvent('click');
     await constellation.locator('body[data-panneau="situer"]').waitFor({ state: 'attached' });
     assert.equal((await constellation.locator('.situer-compte').textContent()).trim(), '1 / 4');
     assert.equal(await constellation.locator('.marche[data-niveau="2"][aria-pressed="true"]').count(), 1,
@@ -1966,7 +1710,7 @@ async function principal() {
       await retouches.locator('.marche[data-niveau="1"]').dispatchEvent('click');
     }
     await retouches.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
-    assert.equal((await retouches.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '33 %');
+    assert.equal((await retouches.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '0 %');
 
     // 8.3 : « Modifier mes positionnements » repart de la première compétence.
     await retouches.locator('#audit-modifier-theme').dispatchEvent('click');
@@ -1981,7 +1725,7 @@ async function principal() {
       await retouches.getByRole('button', { name: 'Suivante →' }).dispatchEvent('click');
     }
     await retouches.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
-    assert.equal((await retouches.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '50 %',
+    assert.equal((await retouches.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '25 %',
       'le score suit la correction faite depuis « Modifier mes positionnements »');
 
     // On boucle la seconde thématique pour atteindre le résultat de dimension.
@@ -2059,9 +1803,9 @@ async function principal() {
     await retouches.locator('#ciel:not([hidden])').waitFor();
     await retouches.locator(`[data-ouvrir="${DIM_MULTI.id}"]`).dispatchEvent('click');
     await retouches.locator(`[data-dimension="${DIM_MULTI.id}"] .theme[data-theme]`).first().dispatchEvent('click');
-    await retouches.locator('#theme-resultat').dispatchEvent('click');
+    if (await retouches.locator('#theme-resultat').count()) await retouches.locator('#theme-resultat').dispatchEvent('click');
     await retouches.locator('body[data-panneau="resultat-theme"]').waitFor({ state: 'attached' });
-    assert.equal((await retouches.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '67 %',
+    assert.equal((await retouches.locator('.audit-bilan-score .syn-pct').textContent()).trim(), '50 %',
       'le score de la thématique suit une correction faite depuis la vue d\'ensemble');
     await retouches.close();
 

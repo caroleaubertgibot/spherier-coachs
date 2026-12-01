@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sphérier · Résultats</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:#f4efeb; color:#191816; font-family:'DM Sans',sans-serif; }
+    body { display:flex; flex-direction:column; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; padding:12px 20px; border-bottom:1px solid #827c76; }
+    p { margin:0; font-size:15px; }
+    p span { display:block; color:#5b5751; font-size:14px; margin-top:3px; }
+    nav { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    a,button,select { color:#2d3a2e; font:inherit; font-size:15px; min-height:44px; border:1px solid #827c76; border-radius:5px; padding:8px 12px; background:transparent; }
+    a { display:inline-flex; align-items:center; text-decoration:none; }
+    button { cursor:pointer; }
+    :focus-visible { outline:3px solid #2d3a2e; outline-offset:3px; }
+    iframe { flex:1; min-height:0; width:100%; border:0; }
+    @media(max-width:640px) { header { padding:8px 12px; gap:8px; } nav { gap:6px; width:100%; } a,button,select { font-size:14px; padding:7px 9px; } select { flex:1; min-width:0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p><strong>Bilan de thématique · Essai</strong><span>Aperçu local · Données fictives</span></p>
+    <nav aria-label="Commandes de l’essai">
+      <a href="/">Accueil validé</a>
+      <select id="exemple" aria-label="Exemple de réponses">
+        <option value="mixte">2 maîtrisées sur 4 évaluées</option>
+        <option value="ameliorer">4 réponses « Je dois m’améliorer »</option>
+        <option value="partiel">1 maîtrisée, 3 passées</option>
+        <option value="passees">4 compétences passées</option>
+      </select>
+      <button type="button" id="revenir">Revoir le bilan</button>
+    </nav>
+  </header>
+  <iframe id="preview" title="Proposition de bilan de thématique" src="/original?c=00000000-0000-4000-8000-000000000002&atelier=resultats"></iframe>
+  <script>
+    const exemple = document.getElementById('exemple');
+    const ouvrir = () => document.getElementById('preview').contentWindow.postMessage({previewResultats:exemple.value},location.origin);
+    exemple.addEventListener('change',ouvrir);
+    document.getElementById('revenir').addEventListener('click',ouvrir);
+  </script>
+</body>
+</html>

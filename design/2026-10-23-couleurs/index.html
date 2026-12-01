@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sphérier · Fond céleste discret</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; font-family:'DM Sans',sans-serif; color:#191816; background:#f4efeb; }
+    body { display:flex; flex-direction:column; }
+    .review { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1.5rem; padding:.6rem 1.25rem; border-bottom:1px solid #827c76; font-size:.9375rem; }
+    .review p { margin:0; }
+    .review span { display:block; color:#5b5751; font-size:.875rem; margin-top:.15rem; }
+    .compare { display:flex; gap:.5rem; flex-wrap:wrap; }
+    button { min-height:44px; padding:.5rem .85rem; border:1px solid #827c76; border-radius:5px; font:inherit; background:transparent; color:inherit; cursor:pointer; }
+    button[aria-pressed=true] { background:#2d3a2e; color:#fffdf9; border-color:#2d3a2e; }
+    button:focus-visible { outline:3px solid #2d3a2e; outline-offset:3px; }
+    iframe { display:block; flex:1; min-height:0; width:100%; border:0; }
+    .direction { flex:1 1 100%; color:#414a40; font-size:.9375rem; }
+    @media(max-width:640px) { .review { padding:.5rem .75rem; } .compare { flex:1 1 100%; gap:.35rem; } .compare button { flex:1; padding:.45rem .4rem; font-size:.875rem; } .review span { display:inline; margin-left:.5rem; } }
+  </style>
+</head>
+<body>
+  <div class="review">
+    <p><strong>Fond céleste discret</strong><span>Aperçu local · Données fictives</span></p>
+    <div class="compare" role="group" aria-label="Comparer l’habillage">
+      <button type="button" data-look="clair" aria-pressed="false">Version validée</button>
+      <button type="button" data-look="galaxie" aria-pressed="true">Fond étoilé · Traits affinés</button>
+    </div>
+    <p id="direction" class="direction" role="status">Présentation validée · Fond étoilé léger, sans montagnes, et pointillés plus fins et rapprochés.</p>
+  </div>
+  <iframe id="preview" title="Accueil d’origine du Sphérier" src="/original?c=00000000-0000-4000-8000-000000000002"></iframe>
+  <script>
+    const descriptions = {
+      clair:'Version validée · L’accueil d’origine avec les couleurs claires et DM Sans.',
+      galaxie:'Présentation validée · Fond étoilé léger, sans montagnes, et pointillés plus fins et rapprochés.',
+    };
+    document.querySelectorAll('[data-look]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-look]').forEach(other => other.setAttribute('aria-pressed',String(other === button)));
+      document.getElementById('preview').contentWindow.postMessage({previewTheme:button.dataset.look},location.origin);
+      document.getElementById('direction').textContent = descriptions[button.dataset.look];
+    }));
+  </script>
+</body>
+</html>

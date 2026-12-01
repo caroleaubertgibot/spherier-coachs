@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sphérier · Essai de lisibilité</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600;700&family=EB+Garamond:wght@500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light; --creme: #f4efeb; --sapin: #2d3a2e; --tangerine: #ff8668; --ice: #d3dee4; --noir: #191816; font-family: 'DM Sans', sans-serif; color: var(--noir); background: var(--creme); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-size: 1.125rem; line-height: 1.6; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--sapin); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .atelier { max-width: 76rem; margin: auto; padding: 2rem; }
+    .etape { margin: 0; color: var(--sapin); font-size: 1rem; }
+    .marque { display: inline-block; font-family: 'EB Garamond', Georgia, serif; font-size: 1.625rem; font-weight: 600; margin-right: .65rem; }
+    h1 { margin: .25rem 0 .5rem; font-size: 2.25rem; line-height: 1.2; font-weight: 600; }
+    .intro { max-width: 64ch; margin: 0 0 1.5rem; }
+    .comparateur { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .75rem; }
+    .comparateur button { min-height: 3rem; padding: .5rem 1rem; border: 1px solid #827c76; background: transparent; color: var(--noir); border-radius: .25rem; }
+    .comparateur button[aria-pressed="true"] { color: var(--noir); background: var(--tangerine); border-color: #a94c36; }
+    .reglage { display: flex; align-items: center; gap: .6rem; width: fit-content; min-height: 2.75rem; margin: .3rem 0 1.5rem; }
+    .reglage input { width: 1.2rem; height: 1.2rem; accent-color: var(--sapin); }
+    .composition { display: grid; grid-template-columns: minmax(0, 46rem) minmax(14rem, 1fr); gap: 2.5rem; align-items: start; }
+    .fiche { --fond: #fffdf9; --texte: var(--noir); --secondaire: #5b5751; --ligne: #d8d0c8; --accent: var(--sapin); --bouton: var(--creme); background: var(--fond); color: var(--texte); border: 1px solid var(--ligne); border-radius: .65rem; padding: 2rem; font-family: 'DM Sans', sans-serif; font-size: 1.125rem; line-height: 1.65; }
+    .fiche header { border-bottom: 1px solid var(--ligne); padding-bottom: 1.5rem; }
+    .fil { color: var(--secondaire); font-size: 1rem; margin: 0 0 .75rem; }
+    .fiche h2 { font-family: 'EB Garamond', Georgia, serif; color: var(--sapin); font-size: 2.125rem; line-height: 1.18; font-weight: 600; margin: 0 0 1rem; }
+    .fiche.simple h2 { font-family: inherit; font-size: 1.75rem; line-height: 1.3; }
+    .difficulte { display: inline-block; margin: 0; color: var(--secondaire); font-size: 1rem; }
+    .fiche h3 { margin: 1.5rem 0 .6rem; color: var(--sapin); font-family: inherit; font-size: 1.25rem; line-height: 1.35; font-weight: 600; }
+    .marqueurs { padding-left: 1.25em; margin: 0; max-width: 62ch; color: var(--texte); }
+    .marqueurs li + li { margin-top: .75em; }
+    .aide { color: var(--secondaire); margin: 0 0 .8rem; }
+    .reponses { display: grid; gap: .5rem; }
+    .reponses button { width: 100%; min-height: 3.1rem; text-align: left; padding: .65rem 1rem; border: 1px solid #827c76; border-radius: .35rem; background: var(--bouton); color: var(--texte); font: inherit; font-weight: 500; }
+    .reponses button[aria-pressed="true"] { border-color: var(--accent); outline: 1px solid var(--accent); background: var(--ice); }
+    .reponses button[aria-pressed="true"]::after { content: ' · Choisie'; }
+    .simulation { font-size: .9375rem; color: var(--secondaire); margin: 1rem 0 0; }
+    .fiche.premiere { --fond: #fffdf8; --texte: #243333; --secondaire: #52615e; --ligne: #ced5ce; --accent: #356778; --bouton: #f2f5ef; font-family: 'Source Sans 3', sans-serif; }
+    .fiche.premiere h2 { font-family: 'Cormorant Garamond', serif; color: var(--texte); }
+    .fiche.premiere.simple h2 { font-family: inherit; }
+    .fiche.premiere h3 { color: var(--texte); }
+    .fiche.premiere .reponses button { border-color: var(--ligne); }
+    .fiche.premiere .reponses button[aria-pressed="true"] { border-color: var(--accent); background: var(--bouton); }
+    .reperes { border-top: 3px solid var(--tangerine); padding-top: 1rem; }
+    .reperes h2 { font-size: 1.25rem; margin: 0 0 .75rem; font-weight: 600; }
+    .reperes p { margin: 0 0 1rem; }
+    .reperes dl { margin: 0; }
+    .reperes dt { margin-top: 1rem; color: #5b5751; font-size: 1rem; }
+    .reperes dd { margin: .15rem 0 0; font-weight: 600; }
+    .precision { font-size: 1rem; color: #5b5751; border-top: 1px solid #d8d0c8; padding-top: 1rem; margin-top: 1.5rem !important; }
+    .precision a { color: var(--sapin); text-underline-offset: .2em; }
+    .palette { display: flex; flex-wrap: wrap; gap: .5rem 1rem; list-style: none; padding: 0; font-size: .9375rem; }
+    .palette li { display: flex; align-items: center; gap: .4rem; }
+    .palette span { width: 1rem; height: 1rem; border: 1px solid #827c76; border-radius: 50%; }
+    @media(max-width: 56rem) { .composition { grid-template-columns: 1fr; gap: 1.5rem; } .reperes { max-width: 46rem; } }
+    @media(max-width: 36rem) { .atelier { padding: 1rem; } h1 { font-size: 1.75rem; } .fiche { padding: 1.25rem; } .fiche h2 { font-size: 1.875rem; } .comparateur button { flex: 1 1 9rem; } }
+  </style>
+</head>
+<body>
+  <main class="atelier">
+    <p class="etape"><span class="marque">Les Sommets.</span> Sphérier · Étape 1 : lecture</p>
+    <h1>Essai de lisibilité</h1>
+    <p class="intro">La lisibilité que tu as validée, avec les couleurs et les polices du site des Sommets. Compare les deux versions sur la même fiche.</p>
+    <div class="comparateur" role="group" aria-label="Style de lecture">
+      <button type="button" data-style="premiere" aria-pressed="false">Première proposition claire</button>
+      <button type="button" data-style="sommets" aria-pressed="true">Version Les Sommets</button>
+    </div>
+    <label class="reglage"><input type="checkbox" id="titre-simple" checked> Simplifier aussi la police du titre</label>
+    <div class="composition">
+      <article class="fiche simple" id="fiche" aria-labelledby="competence">
+        <header>
+          <p class="fil">Communication · Questionner avec clarté et impact</p>
+          <h2 id="competence">Je pose des questions courtes, précises, sans les justifier.</h2>
+          <p class="difficulte">Difficulté : socle fondamental</p>
+        </header>
+        <h3>Comment reconnaître cette compétence</h3>
+        <ul class="marqueurs">
+          <li>Tes questions restent très majoritairement courtes et aucune n’est précédée ou suivie d’une justification ou d’une élaboration.</li>
+          <li>Tu poses une question et tu t’arrêtes, sans ajouter d’explication ou de reformulation avant que le client réponde.</li>
+          <li>Un pair qui écoute un extrait de ta séance peut identifier l’intention de chaque question que tu poses.</li>
+        </ul>
+        <h3>Où j’en suis aujourd’hui</h3>
+        <p class="aide">Choisis la réponse qui décrit ta pratique actuelle.</p>
+        <div class="reponses" role="group" aria-label="Positionnement de démonstration">
+          <button type="button" aria-pressed="false">Je dois apprendre</button>
+          <button type="button" aria-pressed="true">Je dois m’améliorer</button>
+          <button type="button" aria-pressed="false">Je maîtrise</button>
+        </div>
+        <p class="simulation">Fiche d’essai. Les clics ne sont pas enregistrés.</p>
+      </article>
+      <aside class="reperes" aria-live="polite">
+        <h2 id="nom-style">Les codes des Sommets</h2>
+        <p id="explication">Fond crème, titres vert sapin, touches de corail et bleu grisé. La taille du texte et les espacements restent ceux de la proposition validée.</p>
+        <dl>
+          <dt>Texte principal</dt><dd id="taille">18 px à taille de navigateur standard</dd>
+          <dt>Police de lecture</dt><dd id="police">DM Sans</dd>
+          <dt>Police du titre</dt><dd id="police-titre">DM Sans</dd>
+        </dl>
+        <ul class="palette" aria-label="Palette du site Les Sommets">
+          <li><span style="background:var(--creme)" aria-hidden="true"></span>Crème</li>
+          <li><span style="background:var(--sapin)" aria-hidden="true"></span>Sapin</li>
+          <li><span style="background:var(--tangerine)" aria-hidden="true"></span>Corail</li>
+          <li><span style="background:var(--ice)" aria-hidden="true"></span>Bleu grisé</li>
+        </ul>
+        <p class="precision">Couleurs et polices relevées sur <a href="https://lessommets.ch/" target="_blank" rel="noopener noreferrer">le site des Sommets</a>. Les textes secondaires restent foncés pour faciliter la lecture.</p>
+        <p class="precision">Le texte vient du référentiel public. La fiche est simplifiée pour comparer la lecture. La place des notes sera traitée à l’étape suivante.</p>
+        <p class="precision">Cet essai ne lit ni ne modifie les données des membres.</p>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const fiche = document.getElementById('fiche');
+    const simple = document.getElementById('titre-simple');
+    let style = 'sommets';
+    function actualiser() {
+      const premiere = style === 'premiere';
+      fiche.classList.toggle('premiere', premiere);
+      fiche.classList.toggle('simple', simple.checked);
+      document.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === style)));
+      document.getElementById('nom-style').textContent = premiere ? 'La première proposition' : 'Les codes des Sommets';
+      document.getElementById('explication').textContent = premiere
+        ? 'Le fond ivoire et la police de lecture du premier essai. La taille et les espacements sont identiques à la version Les Sommets.'
+        : 'Fond crème, titres vert sapin, touches de corail et bleu grisé. La taille du texte et les espacements restent ceux de la proposition validée.';
+      document.getElementById('police').textContent = premiere ? 'Source Sans 3' : 'DM Sans';
+      document.getElementById('police-titre').textContent = simple.checked ? (premiere ? 'Source Sans 3' : 'DM Sans') : (premiere ? 'Cormorant Garamond' : 'EB Garamond');
+      document.querySelector('.palette').hidden = premiere;
+    }
+    document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { style = b.dataset.style; actualiser(); }));
+    simple.addEventListener('change', actualiser);
+    document.querySelectorAll('.reponses button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.reponses button').forEach(other => other.setAttribute('aria-pressed', String(other === b)));
+    }));
+  </script>
+</body>
+</html>

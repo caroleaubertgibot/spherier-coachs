@@ -1,0 +1,32 @@
+name: Vérifier la disponibilité du Sphérier membres
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_build:
+        description: Identifiant du paquet attendu (facultatif)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Seulement des lectures publiques. Aucun lien personnel, aucune clé.
+      - name: Contrôler le site et son API
+        env:
+          SPHERIER_EXPECTED_BUILD: ${{ inputs.expected_build }}
+        run: |
+          if [ -n "$SPHERIER_EXPECTED_BUILD" ]; then
+            node scripts/operations/monitor-members.js --expected-build "$SPHERIER_EXPECTED_BUILD"
+          else
+            node scripts/operations/monitor-members.js
+          fi

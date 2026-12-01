@@ -1,19 +1,35 @@
-name: Tests
+name: Recette complète du Sphérier
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/spherier-pyxis-sources]
   pull_request:
+  workflow_dispatch:
+
+# Les contrôles n'ont aucun droit de publication ni accès aux bases réelles.
+permissions:
+  contents: read
+
+concurrency:
+  group: spherier-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Les tests de transition reconstruisent la version historique a335e91.
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:release
+      - run: npm run test:webkit
+      # PostgreSQL jetable, sans port publié, sans secret ni donnée de membre.
+      - run: npm run test:members:concurrency

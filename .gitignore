@@ -1,7 +1,8 @@
 # Secrets — ne doivent JAMAIS partir sur GitHub
 .env
+.env.*
+!.env.example
 .local/
-.env.local
 
 # Dépendances (réinstallables via package-lock.json). La seconde ligne vise le LIEN
 # symbolique des worktrees : « node_modules/ » ne couvre que le vrai dossier, et un

@@ -50,6 +50,7 @@ create table if not exists public.notes (
   texte      text not null,
   cree_le    timestamptz not null default now(),
   maj_le     timestamptz not null default now(),
+  revision   bigint not null default 1,
   constraint notes_client_code_unique unique (client_id, code)
 );
 
@@ -66,3 +67,13 @@ alter table public.notes     enable row level security;
 --     -> notes     | true
 --   select count(*) from pg_policies where schemaname='public';
 --     -> 0
+
+-- Après ce schéma, appliquer les migrations du dossier migrations dans l’ordre.
+-- 20260925_progression.sql installe les écritures atomiques et l’index des bilans.
+-- 20261023_notes_derniere_sauvegarde.sql ajoute la règle de dernière sauvegarde des notes.
+-- 20261024_journal.sql ajoute le journal daté dans une table séparée, avec RLS.
+-- Elle ne modifie aucune note ni aucun snapshot existant.
+-- 20261025_tour_completion.sql mémorise la visite terminée par membre, séparément du travail.
+-- 20261025_write_boundary.sql réserve les écritures notes/snapshots aux RPC pendant la bascule.
+
+-- Bilans datés : appliquer ensuite migrations/20261024_bilans.sql (idempotence des créations).

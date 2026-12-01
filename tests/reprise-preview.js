@@ -1,0 +1,58 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{
+  const {startReprisePreview,member}=await import('../design/serve-reprise.mjs');
+  const instance=await startReprisePreview(0);let browser;
+  try{
+    browser=await chromium.launch();
+    const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[],writes=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('request',request=>{if(request.method()!=='GET')writes.push(request.url());});
+    const oldSnapshot=structuredClone(instance.latest(member)),oldNotes=structuredClone(instance.notes.get(member));
+    // A leftover from the independent mockup must never replace server data.
+    const stale={priorities:{current:[],later:[]},levels:{},practice:{'COM-02-01':{note:'Ancien appareil'}},entries:[],bilans:[]};
+    await page.addInitScript(stale=>localStorage.setItem('spherier-mois-three-proposals-v1',JSON.stringify(stale)),stale);
+    await page.goto(instance.url+'/');
+    await page.getByRole('heading',{name:'Mon suivi',exact:true}).waitFor();
+    assert.equal(await page.locator('.priority-row').count(),3);
+    assert.match(await page.locator('.priority-row').first().innerText(),/Observation précédente : J’ai laissé davantage de temps au client/);
+    assert.match(await page.locator('.spherier-shortcut').innerText(),/57 compétences restantes/);
+    await page.locator('#followup-reserve summary').click();
+    assert.equal(await page.locator('#followup-reserve [data-prio=add]').count(),2);
+    assert.equal(await page.locator('#followup-reserve [data-prio=add]').first().isEnabled(),false);
+    await page.locator('[data-open=work][data-code="COM-02-01"]').click();
+    assert.equal(await page.getByLabel('Ma note',{exact:true}).inputValue(),oldNotes['COM-02-01'].texte);
+    assert.equal(await page.getByLabel('Ma note',{exact:true}).isEditable(),false);
+    assert.equal(await page.getByLabel('Ce que je veux essayer',{exact:true}).inputValue(),oldSnapshot.blob.practice['COM-02-01'].action);
+    assert.equal(await page.locator('.legacy-observation p').innerText(),oldSnapshot.blob.practice['COM-02-01'].observation);
+    await page.locator('.practice-details summary').click();
+    assert.equal(await page.getByLabel('Dans quelle situation ?',{exact:true}).inputValue(),oldSnapshot.blob.practice['COM-02-01'].situation);
+    await page.getByRole('button',{name:'Fermer',exact:true}).click();
+    await page.getByRole('navigation').getByRole('button',{name:'Mon journal',exact:true}).click();
+    assert.equal(await page.locator('.timeline .event').count(),0,'aucun exemple du prototype injecté');
+    assert.equal(await page.locator('#entry-form').count(),0);
+    assert.deepEqual(instance.latest(member),oldSnapshot,'lecture et navigation ne réécrivent pas le snapshot');
+    assert.deepEqual(instance.notes.get(member),oldNotes,'notes source intactes');
+    assert.deepEqual(instance.events,[]);
+    assert.equal((await page.request.post(instance.url+'/api/snapshot',{data:{uuid:member,levels:{}}})).status(),405,'lecture seule imposée par le serveur');
+    assert.deepEqual(instance.latest(member),oldSnapshot);
+    const newer='Une note modifiée depuis un autre appareil.';
+    instance.notes.set(member,{'COM-02-01':{...oldNotes['COM-02-01'],texte:newer,revision:5}});
+    await page.goto(instance.url+'/suivi');
+    await page.locator('[data-open=work][data-code="COM-02-01"]').click();
+    assert.equal(await page.getByLabel('Ma note',{exact:true}).inputValue(),newer,'lecture fraîche à la nouvelle connexion');
+    instance.repriseControl.failRead=true;
+    await page.reload();await page.getByRole('alert').waitFor();
+    assert.match(await page.getByRole('alert').innerText(),/Impossible de reprendre ce compte/);
+    assert.equal(await page.locator('.priority-row').count(),0,'échec explicite sans données fictives de remplacement');
+    instance.repriseControl.failRead=false;
+    await page.getByRole('button',{name:'Réessayer',exact:true}).click();
+    await page.getByRole('heading',{name:'Mes priorités 3/3'}).waitFor();
+    instance.snapshots.set(member,[]);instance.notes.set(member,{});
+    await page.reload();await page.getByRole('heading',{name:'Mes priorités 0/3'}).waitFor();
+    assert.equal(await page.locator('.priority-row').count(),0);
+    assert.match(await page.locator('.spherier-shortcut').innerText(),/192 compétences restantes/);
+    assert.deepEqual(errors,[]);assert.deepEqual(writes,[],'le navigateur n’envoie aucune sauvegarde');
+    console.log('Reprise dans l’écran validé : source serveur, notes communes, ancien texte, stockage obsolète ignoré, compte vide, lecture seule et erreur de chargement : OK');
+  }finally{await browser?.close();await new Promise(resolve=>instance.server.close(resolve));}
+})().catch(error=>{console.error(error);process.exitCode=1;});

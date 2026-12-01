@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="same-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('spherier-theme')==='dark'?'dark':'light';}catch{}</script>
+  <title>Mon suivi · Le Sphérier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/spherier-followup.css">
+  <link rel="stylesheet" href="/spherier-priority-browser.css">
+  <link rel="stylesheet" href="/spherier-lexique.css">
+  <link rel="stylesheet" href="/spherier-tour.css">
+  <script src="/spherier-tour.js" defer></script>
+  <script src="/spherier-lexique.js" defer></script>
+  <script src="/spherier-priorities-core.js" defer></script>
+  <script src="/spherier-priority-browser.js" defer></script>
+  <script src="/spherier-arrival.js" defer></script>
+  <script src="/spherier-followup-state.js" defer></script>
+<script src="/spherier-core.js" defer></script>
+<script src="/spherier-note-store.js" defer></script>
+<script src="/spherier-practice-store.js" defer></script>
+<script src="/spherier-journal-core.js" defer></script>
+<script src="/spherier-journal-store.js" defer></script>
+<script src="/spherier-bilan-store.js" defer></script>
+<script src="/spherier-bilans-ui.js" defer></script>
+<script src="/spherier-timeline-store.js" defer></script>
+<script src="/spherier-followup-source.js" defer></script>
+<script src="/spherier-followup.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="sitebar">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2v24M2 14h24M6 6l16 16M6 22 22 6"/><circle cx="14" cy="14" r="7"/></svg><span>Les Sommets<small>Le Sphérier</small></span></div>
+    <nav aria-label="Navigation du Sphérier">
+      <button data-view="ensemble" aria-current="page">Mon suivi</button>
+      <button data-view="journal">Mon journal</button>
+      <button data-view="spherier">Mon sphérier</button>
+      <button type="button" data-open-lexique aria-haspopup="dialog" aria-controls="spherier-lexique" disabled>Lexique</button>
+    </nav>
+    <details class="appearance">
+      <summary>Affichage</summary>
+      <fieldset><legend>Thème de l’écran</legend><label><input type="radio" name="theme" value="light" checked> Clair</label><label><input type="radio" name="theme" value="dark"> Sombre</label></fieldset>
+    </details>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <header class="page-heading">
+      <div><h1 id="page-title" tabindex="-1">Mon suivi</h1></div>
+      <div class="month"><strong></strong><span id="month-summary"></span></div>
+    </header>
+    <p id="followup-intro">Commence par remplir ton Sphérier : évalue tes compétences, prends des notes et repère tes priorités dans chaque thématique. Puis, dans « Mon suivi », choisis jusqu’à trois priorités à travailler et note tes progrès au fil du temps.</p>
+    <div id="dashboard"><p>Chargement de ton suivi…</p></div>
+    <footer class="page-footer"><span>Les Sommets · Le Sphérier</span><span id="storage-state" role="status"></span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="sr-only" id="announcement" role="status"></div>
+</body>
+</html>

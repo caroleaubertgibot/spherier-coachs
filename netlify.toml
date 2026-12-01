@@ -4,9 +4,10 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
-  # Trace du déploiement : /version.txt porte le SHA du commit construit par Netlify.
-  # Permet de vérifier depuis l'extérieur quel commit est en ligne.
-  command = "printf '%s\n' \"${COMMIT_REF:-local}\" > public/version.txt"
+  # Cette branche contient les sources de plusieurs produits. Seul un paquet
+  # préparé pour une destination précise peut être publié.
+  # Les générateurs membres/recette remplacent cette commande par leur vérificateur.
+  command = "node scripts/netlify/refuse-source-deploy.js"
 
 [build.environment]
   # Les dépendances de développement (netlify-cli, playwright) n'ont rien à faire dans
@@ -68,3 +69,29 @@ status = 200
   from = "/"
   to = "/spherier-v2.html"
   status = 200
+
+[[redirects]]
+from = "/api/history"
+to = "/.netlify/functions/history"
+status = 200
+
+[[redirects]]
+from = "/api/journal"
+to = "/.netlify/functions/journal"
+status = 200
+
+[[redirects]]
+from = "/api/timeline"
+to = "/.netlify/functions/timeline"
+status = 200
+
+[[redirects]]
+from = "/api/tour"
+to = "/.netlify/functions/tour"
+status = 200
+
+# Same personal link and account across assessment and follow-up.
+[[redirects]]
+from = "/suivi"
+to = "/suivi.html"
+status = 200

@@ -1,6 +1,7 @@
 require('dotenv').config({ quiet: true });
 
 const { Client, collectPaginatedAPI } = require('@notionhq/client');
+const { markersFirstPerson } = require('./markers-first-person');
 const { CATEGORIES, DIMENSIONS, ECHELLE, VERSION_REFERENTIEL, DIFFICULTES,
         MAX_CIBLES_MAINTENANT, NIVEAU_ACQUIS, THEME_LOCKING, BOOKING_URL, CLUB, LEXIQUE, verifierClub } = require('./club.config.js');
 
@@ -187,7 +188,7 @@ async function lireReferentielDepuisNotion() {
         name: texte(p, 'Name'),
         definition: texte(p, 'Description'),
         statement: texte(p, 'Énoncé N1') || texte(p, 'Description'),
-        markers: texte(p, 'Marqueurs'),
+        markers: markersFirstPerson(texte(p, 'Code'), texte(p, 'Marqueurs')),
         // Socle fondamental / Professionnel établi / A-player, pour la pastille.
         difficulty: selection(p, 'Difficulté') || null,
         // Rang d'affichage DANS la thématique. Les codes restent des identifiants

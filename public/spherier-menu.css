@@ -1,0 +1,52 @@
+/* One small, persistent control. In a dialog it belongs to the dialog itself. */
+.theme-home { position:sticky; top:0; z-index:35; min-height:56px; background:var(--night-deep); border-bottom:1px solid var(--line-faint); }
+.theme-toolbar { display:flex; justify-content:flex-end; align-items:center; flex-shrink:0; min-height:56px; padding:6px 24px; position:relative; z-index:5; }
+.theme-home .theme-toolbar { max-width:1240px; margin:auto; }
+.theme-control { position:relative; }
+.theme-toolbar button { font:500 15px/1.4 'DM Sans',sans-serif; cursor:pointer; color:var(--paper); }
+#theme-menu-button { display:flex; align-items:center; gap:9px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--preview-surface); }
+#theme-menu-button:hover, #theme-menu-button[aria-expanded="true"] { border-color:var(--stone); }
+.theme-current { color:var(--stone); font-weight:400; padding-left:8px; border-left:1px solid var(--line); }
+.theme-options { position:absolute; right:0; top:calc(100% + 6px); width:260px; max-width:calc(100vw - 32px); padding:16px; background:var(--preview-surface); color:var(--paper); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 28px rgb(0 0 0 / .16); }
+.theme-options[hidden] { display:none; }
+#theme-menu-label { font-size:15px; font-weight:600; margin:0 0 12px; }
+.theme-options [role="group"] { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.theme-options button { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; padding:10px; border:1px solid var(--line); border-radius:6px; background:transparent; }
+.theme-options button span { visibility:hidden; }
+.theme-options button[aria-pressed="true"] { border-color:var(--preview-heading); background:var(--preview-field); }
+.theme-options button[aria-pressed="true"] span { visibility:visible; }
+.theme-help { margin:12px 0 0; font-size:13px; line-height:1.5; color:var(--stone); }
+.theme-toolbar :focus-visible { outline:3px solid var(--preview-heading); outline-offset:3px; }
+.panneau > .theme-toolbar { justify-content:flex-start; padding:8px 18px; min-height:60px; border-bottom:1px solid var(--line-faint); }
+.panneau > .theme-toolbar .theme-options { left:0; right:auto; }
+.panneau:has(> .theme-toolbar) .panneau-poignee { display:none; }
+.panneau:has(> .theme-toolbar) > .panneau-fermer { top:8px; right:12px; width:44px; height:44px; z-index:6; }
+.panneau:has(> .theme-toolbar) > .panneau-plein-ecran { top:8px; right:64px; z-index:6; }
+@media(max-width:400px) {
+  .theme-home .theme-toolbar { padding-inline:12px; }
+  .panneau > .theme-toolbar { padding-inline:12px; }
+  .panneau > .theme-toolbar .theme-current { display:none; }
+  .panneau:has(> .theme-toolbar) > .panneau-plein-ecran { padding-inline:8px; font-size:12px; }
+}
+@media print { .theme-home, .theme-toolbar { display:none !important; } }
+/* Shared navigation. Preserve the existing celestial homepage below it. */
+.app-navigation { display:flex; flex-wrap:wrap; gap:4px; margin-right:auto; }
+.app-navigation button { border:0; background:transparent; padding:9px 12px; min-height:44px; border-radius:5px; }
+.app-navigation button:hover { background:var(--preview-field); }
+.app-navigation [aria-current] { text-decoration:underline; text-underline-offset:6px; font-weight:600; }
+#btn-mois { display:none!important; }
+body:not([data-pret="oui"]) .app-navigation { visibility:hidden; }
+html[data-preview-theme] body { background:var(--night); color:var(--paper); }
+html[data-preview-theme] :is(.panneau,.panneau-tete,.panneau-pied) { background:var(--preview-surface); }
+html[data-preview-theme] :is(input,textarea,select) { background:var(--preview-field); color:var(--paper); border-color:var(--preview-border); }
+#navigation-status { margin:0; padding:12px 20px; color:var(--paper); background:var(--preview-field); font-size:16px; line-height:1.5; flex-shrink:0; }
+.panneau > .theme-toolbar { flex-wrap:wrap; padding-right:150px; }
+.panneau > .theme-toolbar .theme-options { left:auto; right:0; }
+@media(max-width:720px){
+  .theme-toolbar { flex-wrap:wrap; gap:4px; padding:6px 12px; }
+  .app-navigation { gap:0; }
+  .app-navigation button { padding-inline:9px; font-size:14px; }
+  .theme-current { display:none; }
+  .panneau > .theme-toolbar { padding-right:12px; padding-top:56px; }
+  .theme-control { margin-left:auto; }
+}

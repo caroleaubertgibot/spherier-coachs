@@ -1003,12 +1003,7 @@
   }
   .barre-libelle::placeholder { color: var(--stone); }
   .barre-libelle:focus { border-color: var(--gold); }
-  .dernier-point {
-    text-align: center; margin-top: 10px;
-    font-family: 'Inter Tight', sans-serif; font-style: normal;
-    font-size: 14px; color: var(--stone);
-  }
-  .dernier-point[hidden] { display: none; }
+
 
 
   /* ACCÈS AUX SÉLECTIONS */
@@ -2289,6 +2284,16 @@
   }
   .marche-actuelle .marche-touche { border-color: color-mix(in srgb, var(--teinte-p) 45%, transparent); color: var(--paper-dim); }
 </style>
+<link rel="stylesheet" href="/spherier-progress.css">
+<link rel="stylesheet" href="/spherier-priorities.css">
+<link rel="stylesheet" href="/spherier-priority-browser.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/spherier-design.css" rel="stylesheet"><link href="/spherier-menu.css" rel="stylesheet"><link href="/spherier-lexique.css" rel="stylesheet">
+<script src="/spherier-lexique.js"></script>
+<link href="/spherier-fiche.css" rel="stylesheet"><link href="/spherier-evaluation.css" rel="stylesheet"><link href="/spherier-resultats.css" rel="stylesheet">
+<script src="/spherier-menu.js"></script><script src="/spherier-constellation.js"></script><script src="/spherier-arrival.js"></script>
+<link rel="stylesheet" href="/spherier-tour.css">
+<script src="/spherier-tour.js" defer></script>
 </head>
 <body>
 
@@ -2296,8 +2301,8 @@
 <div class="stars" id="stars"></div>
 <div class="mountains">
   <svg viewBox="0 0 1400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M0,300 L0,220 L120,140 L240,200 L380,80 L520,160 L640,40 L780,120 L900,60 L1040,140 L1180,90 L1300,170 L1400,130 L1400,300 Z" fill="#050811" opacity="0.9"/>
-    <path d="M0,300 L0,260 L150,200 L290,250 L430,180 L580,230 L720,170 L860,220 L1000,180 L1140,240 L1280,200 L1400,250 L1400,300 Z" fill="#0a0e1a" opacity="0.95"/>
+    <path d="M0,300 L0,220 L120,140 L240,200 L380,80 L520,160 L640,40 L780,120 L900,60 L1040,140 L1180,90 L1300,170 L1400,130 L1400,300 Z" fill="var(--night-deep)" opacity="0.9"/>
+    <path d="M0,300 L0,260 L150,200 L290,250 L430,180 L580,230 L720,170 L860,220 L1000,180 L1140,240 L1280,200 L1400,250 L1400,300 Z" fill="var(--night)" opacity="0.95"/>
   </svg>
 </div>
 
@@ -2311,12 +2316,10 @@
       </div>
     </div>
     <div class="header-etat" id="header-etat" hidden>
-      <button type="button" class="btn-mois" id="btn-synthese">Vue d'ensemble linéaire</button>
+      <button type="button" class="btn-mois" id="btn-synthese">Ma synthèse</button>
       <button type="button" class="btn-mois" id="btn-mois" hidden>
         Mon mois <span class="compte" id="btn-mois-compte"></span>
       </button>
-      <span class="puce"></span>
-      <span id="header-etat-texte"></span>
     </div>
   </header>
 
@@ -2366,7 +2369,6 @@
 
   <div class="titre" id="spherier-titre">
     <h1>Le sphérier de compétences de coach</h1>
-    <p class="dernier-point" id="dernier-point" hidden></p>
   </div>
 
   <div class="message chargement" id="message">
@@ -2407,7 +2409,7 @@
   <section class="niveaux-accueil" id="niveaux-accueil" hidden aria-label="Progression par niveau de compétence"></section>
 
   <div class="audit-depart" id="audit-depart" hidden>
-    <p class="audit-depart-texte"><b id="audit-titre">Commence ton audit</b><span id="audit-meta"></span><span class="audit-reprise" id="audit-reprise" hidden></span></p>
+    <p class="audit-depart-texte"><b id="audit-titre">Commence ton audit</b><span class="audit-reprise" id="audit-reprise" hidden></span></p>
     <div class="audit-actions">
       <button type="button" class="audit-rdv-secondaire" id="audit-rdv-accueil">Réserver un échange</button>
       <button type="button" class="audit-rdv-secondaire" id="audit-synthese" hidden>Voir ma synthèse</button>
@@ -2416,12 +2418,13 @@
   </div>
 
   <div class="detail" id="detail" hidden>
+    <button type="button" id="detail-accueil">Toutes les catégories</button>
     <button type="button" class="detail-retour" id="detail-retour" hidden>← Toutes les catégories</button>
     <div class="dimensions" id="dimensions" hidden></div>
   </div>
 </div>
 
-<div class="barre-sauvegarde" id="barre" aria-live="polite">
+<div class="barre-sauvegarde" id="barre" inert aria-hidden="true" aria-live="polite">
   <p class="barre-texte" id="barre-texte"></p>
   <input type="text" class="barre-libelle" id="barre-libelle" maxlength="80"
          placeholder="Nommer ce point — ex. Octobre, ce qui se passe en moi"
@@ -2443,9 +2446,19 @@
     <div class="panneau-tete" id="panneau-tete"></div>
     <div class="panneau-corps" id="panneau-corps"></div>
     <div class="panneau-pied" id="panneau-pied"></div>
+    <div class="panneau-feedback" id="panneau-feedback"></div>
   </div>
 </div>
 
+<script src="/spherier-core.js"></script>
+<script src="/spherier-answer-save.js"></script>
+<script src="/spherier-priorities-core.js"></script>
+<script src="/spherier-priority-browser.js"></script>
+<script src="/spherier-persistence.js"></script>
+<script src="/spherier-note-store.js"></script>
+<script src="/spherier-notes.js"></script>
+<script src="/spherier-app.js"></script>
+<script src="/spherier-navigation.js"></script>
 <script>
   // ============================================================
   // IDENTITÉ DU CLIENT
@@ -2476,7 +2489,7 @@
 
   function lireClientMemorise() {
     try {
-      const brut = localStorage.getItem(CLE_CLIENT_MEMORISE);
+      const brut = memoLire(CLE_CLIENT_MEMORISE);
       if (!brut) return null;
       const valeur = JSON.parse(brut);
       return valeur && UUID_V4_RE.test(valeur.uuid) ? String(valeur.uuid).toLowerCase() : null;
@@ -2488,12 +2501,12 @@
   function memoriserClient() {
     if (!CLIENT_ID) return;
     try {
-      localStorage.setItem(CLE_CLIENT_MEMORISE, JSON.stringify({ uuid: CLIENT_ID }));
+      memoEcrire(CLE_CLIENT_MEMORISE, JSON.stringify({ uuid: CLIENT_ID }));
     } catch { /* stockage indisponible : on continue sans filet, sans casser */ }
   }
 
   function oublierClient() {
-    try { localStorage.removeItem(CLE_CLIENT_MEMORISE); } catch {}
+    try { memoRetirer(CLE_CLIENT_MEMORISE); } catch {}
   }
 
   // ============================================================
@@ -2578,11 +2591,9 @@
   const elMessageDetail = document.getElementById('message-detail');
   const elDimensions = document.getElementById('dimensions');
   const elHeaderEtat = document.getElementById('header-etat');
-  const elHeaderEtatTexte = document.getElementById('header-etat-texte');
   const elPresentation = document.getElementById('presentation');
   const elNiveauxAccueil = document.getElementById('niveaux-accueil');
   const elAuditDepart = document.getElementById('audit-depart');
-  const elAuditMeta = document.getElementById('audit-meta');
   const elAuditCta = document.getElementById('audit-cta');
   const elAuditTitre = document.getElementById('audit-titre');
   const elAuditReprise = document.getElementById('audit-reprise');
@@ -2845,7 +2856,7 @@
     try {
       const sourceUrl = new URLSearchParams(window.location.search).get('source');
       const source = sourceUrl || (modeRenvoiLien ? 'lien-oublie' : 'lien-direct');
-      const reponse = await fetch('/api/access', {
+      const reponse = await apiFetch('/api/access', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2911,10 +2922,13 @@
       .map((competence) => competence.id);
   }
 
+  function scoreCodes(codes) { return SpherierCore.score(codes, brouillon.levels, brouillon.passees || []); }
+  function scoreTexte(score) { return score === null ? 'Non évalué' : `${score} %`; }
+  function maitriseTexte(score) { return score === null ? 'Non évalué' : `${score} % de maîtrise`; }
+  function maitriseHtml(score, suite = 'maîtrisées') { return score === null ? pctHtml(null) : `${pctHtml(score)} ${suite}`; }
   function progressionCodes(codes) {
-    const total = codes.length;
-    const maitrisees = codes.filter((code) => (brouillon.levels[code] ?? 0) >= NIVEAU_ACQUIS).length;
-    return { maitrisees, total, pourcentage: total ? Math.round((maitrisees / total) * 100) : 0 };
+    const s = scoreCodes(codes);
+    return { maitrisees: s.mastered, total: s.total, evaluees: s.evaluated, passees: s.skipped, pourcentage: s.percent };
   }
 
   function auditEstComplet() {
@@ -2929,18 +2943,18 @@
     // un audit à moitié fait ressemblerait à une pratique à moitié maîtrisée.
     const complets = themesComplets().length;
     const totalThemes = etat.referentiel.themes.length;
-    const lisible = complet || complets > 0;
+    const lisible = etat.referentiel.competencies.some(c => estEvaluee(c.id));
     const contenu = DIFFICULTES_ORDRE.map((d) => {
       const comps = etat.referentiel.competencies.filter((competence) => competence.difficulty === d.nom);
       const evaluees = comps.filter((competence) => (brouillon.levels[competence.id] ?? 0) > 0).length;
       const maitrisees = comps.filter((competence) => (brouillon.levels[competence.id] ?? 0) >= NIVEAU_ACQUIS).length;
       // Sur un audit terminé, les deux dénominateurs se rejoignent : le chiffre ne
       // saute donc pas au moment où la dernière thématique se ferme.
-      const pct = evaluees ? Math.round((maitrisees / evaluees) * 100) : 0;
-      let score = 'Évalue au moins une thématique pour voir ton score';
-      if (lisible && evaluees === 0) score = 'Rien d\'évalué encore à ce niveau';
+      const pct = scoreCodes(comps.map(c => c.id)).percent;
+      let score = 'Non évalué';
+      if (evaluees === 0) score = 'Non évalué';
       else if (complet) score = `${pct} % maîtrisées`;
-      else if (lisible) score = `${pct} % maîtrisées sur ${complets} thématique${complets > 1 ? 's' : ''} évaluée${complets > 1 ? 's' : ''} sur ${totalThemes}`;
+      else if (lisible) score = `${pct} % maîtrisées parmi les compétences évaluées`;
       return `<button type="button" class="niveau-accueil" data-niveau-accueil="${echapper(d.nom)}" style="--dc:${echapper(d.couleur)}"${interactif ? '' : ' tabindex="-1"'}>
         <span class="niveau-accueil-nom">${echapper(d.nom)}</span>
         <span class="niveau-accueil-score">${score}</span>
@@ -2980,7 +2994,7 @@
       elDimensions.querySelectorAll(`[data-entree="${d.id}"]`)
         .forEach((el) => { el.textContent = libelle; });
       elDimensions.querySelectorAll(`[data-avancement="${d.id}"]`)
-        .forEach((el) => { el.textContent = `${mention.texte} · ${mention.comptes}`; });
+        .forEach((el) => { el.textContent = mention.texte; });
       elDimensions.querySelectorAll(`[data-progression-dim="${d.id}"]`)
         .forEach((el) => { el.textContent = mention.texte; });
     });
@@ -3007,11 +3021,10 @@
       elDimensions.innerHTML = `<div class="categories-navigation">${CATEGORIES.map((categorie) => {
         const codes = codesDeCategorie(categorie.id);
         const mention = mentionScoreCiel(codes, themesDeCategorie(categorie.id));
-        const nombreDimensions = etat.referentiel.dimensions.filter((dimension) => dimension.category === categorie.id).length;
         return `<button type="button" class="categorie-navigation" data-choisir-categorie="${echapper(categorie.id)}" style="--cc:${categorie.couleur || '#c9a661'}">
           <h2>${echapper(categorie.name)}</h2>
           <p>${echapper(categorie.definition || '')}</p>
-          <small>${echapper(mention.texte)} · ${mention.comptes} · ${nombreDimensions} dimensions</small>
+          <small>${echapper(mention.texte)}</small>
         </button>`;
       }).join('')}</div>`;
       elDimensions.querySelectorAll('[data-choisir-categorie]').forEach((bouton) => {
@@ -3037,7 +3050,7 @@
             <span class="dimension-astre">${astreDimension(d.id)}</span>
             <span>
               <span class="dimension-nom">${echapper(d.name)}</span>
-              <span class="dimension-compte"><span data-progression-dim="${echapper(d.id)}">${echapper(mention.texte)}</span> · ${mention.comptes}</span>
+              <span class="dimension-compte"><span data-progression-dim="${echapper(d.id)}">${echapper(mention.texte)}</span></span>
             </span>
             <span class="dimension-chevron">▾</span>
           </button>
@@ -3053,6 +3066,7 @@
               <span data-entree="${echapper(d.id)}">M'évaluer sur cette dimension</span>
               <small data-avancement="${echapper(d.id)}"></small>
             </button>
+            ${etatDimension(d).complete ? `<button type="button" class="dimension-situer" data-resultat-dimension="${echapper(d.id)}">Voir le bilan de cette dimension</button>` : ''}
             <div class="constellation-zone" data-constellation="${echapper(d.id)}"></div>
           </div>
         </section>
@@ -3068,7 +3082,7 @@
       <div class="categorie-detail-entete">
         <h2>${echapper(categorie?.name || '')}</h2>
         <p>${echapper(categorie?.definition || '')}</p>
-        <small>${echapper(mentionCategorie.texte)} · ${mentionCategorie.comptes} · ${dimensionsCategorie.length} dimensions</small>
+        <small>${echapper(mentionCategorie.texte)}</small>
       </div>
       <div class="categorie-dimensions-liste">${dimensionsCategorie.map(carteDimension).join('')}</div>
     </section>`;
@@ -3096,6 +3110,7 @@
       });
     });
 
+    elDimensions.querySelectorAll('[data-resultat-dimension]').forEach(btn=>btn.onclick=()=>ouvrirResultatDimension(btn.dataset.resultatDimension));
     majAvancements();
     dimensionsCategorie.forEach((dimension) => rendreConstellation(dimension.id));
   }
@@ -3308,7 +3323,7 @@
               </g>
             </svg>
             <button type="button" class="amas-mobile-titre" data-theme="${echapper(theme.id)}">${echapper(theme.name)}</button>
-            <p class="amas-mobile-meta">${competences.length} compétences · ${progression.pourcentage} % maîtrisées</p>
+            <p class="amas-mobile-meta">${competences.length} compétences · ${progression.pourcentage === null ? 'Non évalué' : progression.pourcentage + ' % maîtrisées'}</p>
           </article>`;
         }).join('');
       conteneur.innerHTML = `<div class="amas-mobile-piste">${cartes}</div>${avecLegende ? legendeConstellation(teinte) : ''}`;
@@ -3366,7 +3381,7 @@
         <circle class="theme-noyau" cx="${theme.x}" cy="${theme.y}" r="${R_NOYAU}" fill="var(--night-deep)" stroke="${couleurNoyau}" stroke-opacity="${verrouillee ? 0.4 : 0.85}"/>
         ${etoiles}
         <text class="theme-nom" x="${theme.x}" y="${theme.y + DECALAGE_NOM}">${nomSvg}</text>
-        <text class="theme-progression" x="${theme.x}" y="${progressionY}">${progression.pourcentage} % maîtrisées</text>
+        <text class="theme-progression" x="${theme.x}" y="${progressionY}">${progression.pourcentage === null ? 'Non évalué' : progression.pourcentage + ' % maîtrisées'}</text>
       </g>`;
     }).join('');
 
@@ -3491,20 +3506,25 @@
   let brouillon = { levels: {}, current: [], later: [], priorites: { themes: {}, dimensions: {}, classement: [] } };
 
   const cleBrouillon = () => `spherier-v2-brouillon-${CLIENT_ID}`;
+  const cleNavigation = () => `spherier-navigation-${CLIENT_ID}`;
 
-  // Le brouillon est écrit à chaque modification. La sauvegarde est explicite — un
-  // snapshot doit rester « un moment où je me suis évalué », pas une ligne par clic —
-  // mais rien ne doit être perdu si la page se ferme ou si le réseau lâche.
+  // Copie locale immédiate, conservée jusqu’à confirmation du serveur.
+  // Les sauvegardes automatiques restent distinctes des bilans explicites.
   function enregistrerBrouillon() {
+    if (conflitSnapshot) return;
     try {
-      if (!estModifie()) localStorage.removeItem(cleBrouillon());
-      else localStorage.setItem(cleBrouillon(), JSON.stringify({ ...brouillon, le: Date.now() }));
+      if (!estModifie() && !snapshotEnAttente && !passeesDivergent()) effacerBrouillon();
+      else {
+        const copie = JSON.stringify({ ...brouillon, base: reference, baseAudit: etat.snapshot?.blob?.audit || {}, baseSnapshotId: etat.snapshot?.id || null, pendingSnapshot: snapshotEnAttente, le: Date.now() });
+        memoEcrire(cleParOnglet(cleBrouillon()), copie);
+        memoEcrire(cleBrouillon(), copie);
+      }
     } catch { /* stockage indisponible : on continue sans filet, sans casser */ }
   }
 
   function lireBrouillon() {
     try {
-      const brut = localStorage.getItem(cleBrouillon());
+      const brut = lireCopieOnglet(cleBrouillon());
       return brut ? JSON.parse(brut) : null;
     } catch { return null; }
   }
@@ -3512,6 +3532,7 @@
   const memeListe = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
   function estModifie() {
+    if (!SpherierCore.equal(reference.practice || {}, brouillon.practice || {})) return true;
     const codes = new Set([...Object.keys(reference.levels), ...Object.keys(brouillon.levels)]);
     for (const c of codes) if ((reference.levels[c] ?? 0) !== (brouillon.levels[c] ?? 0)) return true;
     if (signaturePriorites(reference.priorites) !== signaturePriorites(brouillon.priorites)) return true;
@@ -3526,6 +3547,7 @@
     });
     return {
       niveaux,
+      pratique: !SpherierCore.equal(reference.practice || {}, brouillon.practice || {}),
       cibles: !memeListe(reference.current, brouillon.current),
       plusTard: !memeListe(reference.later, brouillon.later),
       // Réordonner le classement ne change ni l'ensemble des cibles ni celui de la
@@ -3599,6 +3621,7 @@
   // MODIFICATIONS
   // ============================================================
   function appliquerChangement(majEtat) {
+    if (conflitSnapshot) { ouvrirConflit(); return; }
     const avant = JSON.stringify(Object.entries(etat.computed.themes).map(([k, v]) => k + v.status));
     majEtat();
     etat.computed.levels = { ...etat.computed.levels, ...brouillon.levels };
@@ -3628,79 +3651,20 @@
       const actuel = brouillon.levels[code] ?? 0;
       brouillon.levels[code] = (actuel === niveau) ? 0 : niveau;
     });
+    sauvegardeReponses().request();
   }
 
-  // « Maintenant » et « plus tard » s'excluent : une compétence que l'on travaille
-  // n'est plus en attente, et la promotion est donc un déplacement, pas une copie.
-  //
-  // Dès qu'un classement existe, c'est LUI que ces trois gestes déplacent : `current`
-  // et `later` en sont dérivés, les écrire directement les ferait diverger au prochain
-  // enregistrement. Une compétence absente du classement — gardée depuis la carte, par
-  // exemple — suit l'ancien chemin.
-  function basculerPlusTard(code) {
-    const p = etatPriorites();
-    const rang = p.classement.indexOf(code);
-    if (rang >= 0) {
-      // Déjà sous les trois du mois : un second clic la retire tout à fait. Et quand le
-      // classement tient en trois lignes, il n'y a rien en dessous où la faire
-      // descendre : elle sort du classement et rejoint la file d'attente, ce que le
-      // bouton promet. Sans ce cas, « Garder pour plus tard » ne faisait rien.
-      if (rang >= MAX_MAINTENANT || p.classement.length <= MAX_MAINTENANT) {
-        const resteEnAttente = rang < MAX_MAINTENANT;
-        retirerDuClassement(code);
-        if (resteEnAttente) appliquerChangement(() => {
-          brouillon.later = [...new Set([...brouillon.later, code])];
-        });
-        return;
-      }
-      deplacerDansClassement(code, MAX_MAINTENANT);
-      memoriserPriorites();
-      return;
-    }
-    appliquerChangement(() => {
-      if (brouillon.later.includes(code)) {
-        brouillon.later = brouillon.later.filter((c) => c !== code);
-      } else {
-        brouillon.later = [...brouillon.later, code];
-        brouillon.current = brouillon.current.filter((c) => c !== code);
-      }
-    });
+  // All entry points use the same explicit active/waiting state.
+  function changerPriorite(action, code, other) {
+    if (conflitSnapshot) { ouvrirConflit(); return false; }
+    const next = SpherierPriorities.change(brouillon, action, code, other, MAX_MAINTENANT, id => estOuverte(competenceParCode(id)?.theme));
+    if (!next) return false;
+    appliquerChangement(() => Object.assign(brouillon, next));
+    return true;
   }
-
-  function basculerMaintenant(code) {
-    const p = etatPriorites();
-    if (p.classement.length > 0) {
-      if (brouillon.current.includes(code)) deplacerDansClassement(code, MAX_MAINTENANT);
-      else deplacerDansClassement(code, Math.min(brouillon.current.length, MAX_MAINTENANT - 1));
-      memoriserPriorites();
-      return;
-    }
-    appliquerChangement(() => {
-      if (brouillon.current.includes(code)) {
-        brouillon.current = brouillon.current.filter((c) => c !== code);
-      } else {
-        brouillon.current = [...brouillon.current, code];
-        brouillon.later = brouillon.later.filter((c) => c !== code);
-      }
-    });
-  }
-
-  function remplacerMaintenant(sortant, entrant) {
-    const p = etatPriorites();
-    if (p.classement.length > 0) {
-      const rang = p.classement.indexOf(sortant);
-      deplacerDansClassement(entrant, rang >= 0 ? rang : 0);
-      deplacerDansClassement(sortant, MAX_MAINTENANT);
-      memoriserPriorites();
-      return;
-    }
-    appliquerChangement(() => {
-      brouillon.current = [...new Set(
-        brouillon.current.filter((c) => c !== sortant).concat(entrant)
-      )];
-      brouillon.later = brouillon.later.filter((c) => c !== entrant);
-    });
-  }
+  function basculerPlusTard(code) { return changerPriorite(brouillon.later.includes(code) ? 'remove' : 'later', code); }
+  function basculerMaintenant(code) { return changerPriorite(brouillon.current.includes(code) ? 'remove' : 'add', code); }
+  function remplacerMaintenant(sortant, entrant) { return changerPriorite('replace', entrant, sortant); }
 
   // Une cible « maintenant » dont la thématique s'est refermée doit partir avec elle,
   // sinon le serveur refuserait l'enregistrement entier en 400.
@@ -3729,8 +3693,10 @@
   // écrit donc son corps par ici, ce qui remet le pied à zéro ; seul l'écran
   // d'évaluation le remplit ensuite, juste après avoir écrit son corps.
   function ecrireCorps(html) {
+    elPanneau.classList.remove('priorites-preview');
     elPanneauPied.innerHTML = '';
     elPanneauCorps.innerHTML = html;
+    queueMicrotask(afficherEtatSauvegardeReponses);
   }
 
   function astreCran(niveau, teinte) {
@@ -3761,10 +3727,7 @@
   const NOTE_DELAI_MS = 1500;
   const NOTE_MAX = 4000;
 
-  let noteMinuteur = null;
-  let noteEnVol = null;
-
-  const cleNote = (code) => `spherier-v2-note-${CLIENT_ID}-${code}`;
+  const cleNote = (code) => cleParOnglet(`spherier-v2-note-${CLIENT_ID}-${code}`);
 
   function texteNote(code) {
     return (etat.notes && etat.notes[code] ? etat.notes[code].texte : '') || '';
@@ -3793,9 +3756,9 @@
           placeholder="Ce que tu veux garder de cette compétence : une situation, une intention, ce que tu as compris."
           aria-label="Note personnelle">${echapper(valeur)}</textarea>
         <div class="note-pied">
-          <span class="note-etat" id="note-etat"></span>
+          <span class="note-etat" id="note-etat" role="status" aria-live="polite"></span>
           <span class="note-compteur" id="note-compteur"></span>
-          <button type="button" class="note-btn" id="note-btn" disabled>Enregistrer</button>
+          <button type="button" class="note-btn" id="note-btn" hidden disabled>Réessayer</button>
         </div>
       </div>
     </section>`;
@@ -3803,16 +3766,9 @@
 
   function lireBrouillonNote(code) {
     try {
-      const v = localStorage.getItem(cleNote(code));
+      const v = lireCopieOnglet(`spherier-v2-note-${CLIENT_ID}-${code}`);
       return v === null ? null : v;
     } catch { return null; }
-  }
-
-  function ecrireBrouillonNote(code, texte) {
-    try {
-      if (texte === texteNote(code)) localStorage.removeItem(cleNote(code));
-      else localStorage.setItem(cleNote(code), texte);
-    } catch { /* stockage indisponible : on continue sans filet */ }
   }
 
   function etatNote(message, variante) {
@@ -3822,88 +3778,7 @@
     el.innerHTML = message ? `<i></i>${echapper(message)}` : '';
   }
 
-  function brancherNote(competence) {
-    const bloc = document.getElementById('note-bloc');
-    const champ = document.getElementById('note-champ');
-    const bouton = document.getElementById('note-btn');
-    const compteur = document.getElementById('note-compteur');
-    if (!bloc || !champ) return;
-
-    document.getElementById('note-entete').addEventListener('click', () => {
-      const ouverte = bloc.classList.toggle('ouverte');
-      document.getElementById('note-entete').setAttribute('aria-expanded', String(ouverte));
-      if (ouverte) champ.focus();
-    });
-
-    const majCompteur = () => {
-      const n = champ.value.length;
-      compteur.textContent = n > NOTE_MAX - 400 ? `${n} / ${NOTE_MAX}` : '';
-    };
-
-    const modifiee = () => champ.value.trim() !== texteNote(competence.id).trim();
-
-    const majBouton = () => {
-      bouton.disabled = !modifiee();
-      if (modifiee()) etatNote('Pas encore enregistrée', '');
-    };
-
-    const enregistrerLaNote = async () => {
-      if (!modifiee()) return;
-      clearTimeout(noteMinuteur);
-      const texte = champ.value;
-      etatNote('Enregistrement…', 'encours');
-      bouton.disabled = true;
-      noteEnVol = competence.id;
-      try {
-        const reponse = await fetch('/api/note', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uuid: CLIENT_ID, code: competence.id, texte }),
-        });
-        if (!reponse.ok) {
-          const d = await reponse.json().catch(() => ({}));
-          throw new Error(d.erreur || `Le serveur a répondu ${reponse.status}`);
-        }
-        const { note } = await reponse.json();
-        if (!etat.notes) etat.notes = {};
-        if (note.supprimee) delete etat.notes[competence.id];
-        else etat.notes[competence.id] = { texte: note.texte, cree_le: note.cree_le, maj_le: note.maj_le };
-
-        try { localStorage.removeItem(cleNote(competence.id)); } catch {}
-        etatNote('Enregistrée', 'enregistree');
-        bouton.disabled = true;
-        // Le signalement « Note » doit apparaître aussitôt là où la compétence est listée.
-        if (themeAffiche) { /* la liste sera régénérée au retour */ }
-      } catch (err) {
-        // Rien n'est perdu : le texte reste à l'écran et sur l'appareil.
-        etatNote(`Non enregistrée — ${err.message}`, 'echec');
-        bouton.disabled = false;
-      } finally {
-        noteEnVol = null;
-      }
-    };
-
-    champ.addEventListener('input', () => {
-      ecrireBrouillonNote(competence.id, champ.value);
-      majCompteur();
-      majBouton();
-      clearTimeout(noteMinuteur);
-      noteMinuteur = setTimeout(enregistrerLaNote, NOTE_DELAI_MS);
-    });
-    // Sortir du champ enregistre sans attendre la pause : c'est le geste qui signale
-    // que l'on a fini d'écrire.
-    champ.addEventListener('blur', enregistrerLaNote);
-    bouton.addEventListener('click', enregistrerLaNote);
-
-    majCompteur();
-    if (modifiee()) {
-      etatNote('Retrouvée sur cet appareil, pas encore enregistrée', '');
-      bouton.disabled = false;
-    } else if (texteNote(competence.id)) {
-      const d = etat.notes[competence.id].maj_le;
-      etatNote(`Enregistrée le ${new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, '');
-    }
-  }
+  function brancherNote(competence) { brancherNoteFiable(competence); }
 
   function carteRessource(r) {
     const meta = (r.type || []).join(' · ');
@@ -3999,8 +3874,9 @@
         : 'Tu es à la marche la plus haute. Reclique dessus pour revenir en arrière.');
 
     return `<section class="panneau-section">
-      ${competence.markers ? `<p class="panneau-label">Marqueurs observables</p>
-        <div class="marche-enonce" style="margin-bottom:18px">${marqueursListe(competence.markers)}</div>` : ''}
+      ${competence.markers ? `<div class="repere-observable"><p class="panneau-label">Marqueurs observables</p>
+        <p class="marqueurs-apercu">${echapper(competence.markers.replace(/[*#]/g, '').split('\n')[0].slice(0, 180))}${competence.markers.length > 180 ? '…' : ''}</p>
+        <details class="marqueurs-details"><summary>Lire tous les marqueurs</summary><div class="marche-enonce">${marqueursListe(competence.markers)}</div></details></div>` : ''}
       <p class="panneau-label">Où tu en es</p>
       <div class="escalier">${marches}</div>
       <p class="escalier-note">${note}</p>
@@ -4017,7 +3893,7 @@
     const plein = brouillon.current.length >= MAX_MAINTENANT && !estMaintenant;
 
     let raison = '';
-    if (!ouverte) raison = "Cette thématique n'est pas encore ouverte : tu peux la garder pour plus tard, et la travailler dès qu'elle se débloque.";
+    if (!ouverte) raison = "Cette thématique n'est pas encore ouverte : tu peux l’ajouter au backlog, et la travailler dès qu'elle se débloque.";
     else if (plein) raison = `Tu travailles déjà ${MAX_MAINTENANT} compétences ce mois. En choisir une autre te proposera laquelle remplacer.`;
 
     return `<section class="panneau-section">
@@ -4029,42 +3905,17 @@
         </button>
         <button type="button" class="cible-btn cible-plus-tard${estPlusTard ? ' active' : ''}"
           id="btn-plus-tard" aria-pressed="${estPlusTard}">
-          <span class="pastille"></span>${estPlusTard ? 'Gardée pour plus tard' : 'Garder pour plus tard'}
+          <span class="pastille"></span>${estPlusTard ? 'Dans mon backlog de travail' : 'Ajouter au backlog de travail'}
         </button>
       </div>
       ${raison ? `<p class="cible-raison">${raison}</p>` : ''}
-      <div id="zone-remplacement"></div>
+      <button type="button" class="choix-lien" id="fiche-priorites">Mes priorités · ${brouillon.current.length}/${MAX_MAINTENANT}</button><p data-priorites-etat role="status"></p>
     </section>`;
   }
 
   // Quatrième cible : plutôt qu'un refus sec qui obligerait à retrouver les trois
   // autres dans la carte pour en retirer une, on propose l'échange sur place.
-  function proposerRemplacement(competence, apres) {
-    const zone = document.getElementById('zone-remplacement');
-    const actuelles = brouillon.current
-      .map((code) => etat.referentiel.competencies.find((c) => c.id === code))
-      .filter(Boolean);
-
-    zone.innerHTML = `<div class="remplacement">
-      <p>Tu travailles déjà trois compétences ce mois. Laquelle <b>${echapper(competence.name)}</b> remplace-t-elle ?</p>
-      <div class="remplacement-liste">
-        ${actuelles.map((c) => {
-          const t = etat.referentiel.themes.find((x) => x.id === c.theme);
-          return `<button type="button" class="remplacement-item" data-sortant="${echapper(c.id)}">
-            ${echapper(c.name)}<span>${echapper(t ? t.name : '')}</span></button>`;
-        }).join('')}
-      </div>
-      <button type="button" class="remplacement-annuler" id="remplacement-annuler">Aucune, annuler</button>
-    </div>`;
-
-    zone.querySelectorAll('[data-sortant]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        remplacerMaintenant(btn.dataset.sortant, competence.id);
-        if (apres) apres(); else rafraichirPanneau(competence.id);
-      });
-    });
-    document.getElementById('remplacement-annuler').addEventListener('click', () => { zone.innerHTML = ''; });
-  }
+  function proposerRemplacement(competence) { PrioritesUI.enter('add', competence.id); }
 
   let competenceAffichee = null;
   let themeAffiche = null;
@@ -4075,9 +3926,13 @@
   // Une thématique verrouillée est entièrement consultable : définition, compétences,
   // énoncés, ressources, auto-évaluation et « plus tard ». Seule l'action « maintenant »
   // est bloquée. C'est ce qui en fait un horizon et non un mur.
-  function ouvrirTheme(themeId, idDimension) {
+  function ouvrirTheme(themeId, idDimension, { detail = false } = {}) {
+    retourDashboard = false; retourApresFiche = null;
     const theme = etat.referentiel.themes.find((t) => t.id === themeId);
     if (!theme) return;
+    if (!detail && etatTheme(theme).complete) {
+      ouvrirResultatTheme({dimensionId:idDimension,themeId,suite:'theme'}); return;
+    }
     configurerPleinEcran(false);
     const dimension = etat.referentiel.dimensions.find((d) => d.id === idDimension);
     const teinte = TEINTES_HEX[idDimension] || '#f0ebe0';
@@ -4100,17 +3955,17 @@
       const niveau = brouillon.levels[c.id] ?? 0;
       const marques = [
         brouillon.current.includes(c.id) ? '<span class="comp-marque comp-marque-maintenant">Ce mois</span>' : '',
-        brouillon.later.includes(c.id) ? '<span class="comp-marque comp-marque-plus-tard">Plus tard</span>' : '',
+        brouillon.later.includes(c.id) ? '<span class="comp-marque comp-marque-plus-tard">Backlog</span>' : '',
       ].filter(Boolean).join('');
-      return `<button type="button" class="comp-item" data-competence="${echapper(c.id)}">
+      return `<div class="comp-item">
         <span class="comp-astre">${astreCran(Math.max(niveau, 1), ouverte ? teinte : '#8d8677')
           .replace('fill-opacity="' + CRANS[Math.max(niveau, 1)].opacite + '"', `fill-opacity="${niveau === 0 ? 0.22 : CRANS[niveau].opacite}"`)}</span>
         <span>
-          <span class="comp-nom">${lierLexique(typoFr(echapper(c.name)), { dansBouton: true })}</span>
+          <span class="comp-nom">${lierLexique(typoFr(echapper(c.name)))}</span><button type="button" class="comp-ouvrir" data-competence="${echapper(c.id)}" aria-label="Ouvrir ${echapper(c.name)}">Voir la compétence</button>
           <span class="comp-marques">${pastilleDifficulte(c)}${marqueNote(c.id)}${marques}</span>
         </span>
         <span class="comp-palier">${niveau === 0 ? 'À évaluer' : echapper(etat.referentiel.scale[niveau])}</span>
-      </button>`;
+      </div>`;
     }).join('');
 
     elPanneau.style.setProperty('--teinte-p', teinte);
@@ -4127,14 +3982,14 @@
           <p class="horizon-texte">
             <b>Pas encore ouverte</b>
             ${echapper(infos.unlock_hint || '')}
-            <br><br>Tu peux déjà tout lire ici, t'y évaluer, et garder une compétence pour plus tard.
+            <br><br>Tu peux déjà tout lire ici, t'y évaluer, et ajouter une compétence au backlog de travail.
           </p>
         </div>
       </section>`;
 
     // Une thématique ouverte depuis la constellation mène au MÊME parcours que l'écran
     // « Choisis une thématique » : contexte complet, reprise à la première compétence à
-    // faire, enregistrement en fin de thématique, résultat puis écran Poursuivre. C'est
+    // faire, sauvegarde des réponses au fil des choix, résultat puis écran Poursuivre. C'est
     // le chemin naturel depuis la carte, et il s'arrêtait jusqu'ici sur une liste sans
     // sortie. La liste, elle, reste consultable : c'est le mode exploration.
     const aSituer = competences.filter((competence) => !estEvaluee(competence.id)).length;
@@ -4167,7 +4022,7 @@
     if (versResultat) versResultat.addEventListener('click', () => ouvrirResultatTheme({
       dimensionId: idDimension, themeId, suite: 'theme',
     }));
-    elPanneauCorps.querySelectorAll('.comp-item[data-competence]').forEach((btn) => {
+    elPanneauCorps.querySelectorAll('[data-competence]').forEach((btn) => {
       // Un mot du lexique cliqué dans l'énoncé ouvre sa définition, pas la fiche : les
       // deux gestionnaires voient le même clic, celui-ci se retire.
       btn.addEventListener('click', (evenement) => {
@@ -4197,7 +4052,7 @@
 
   function majBoutonMois() {
     const n = brouillon.current.length + brouillon.later.length;
-    elBtnMois.hidden = n === 0;
+    elBtnMois.hidden = false;
     elBtnMoisCompte.textContent = brouillon.current.length + '/' + MAX_MAINTENANT;
   }
 
@@ -4232,98 +4087,7 @@
     </div>`;
   }
 
-  function ouvrirMois() {
-    configurerPleinEcran(false);
-    competenceAffichee = null;
-    themeAffiche = null;
-    elPanneau.style.setProperty('--teinte-p', '#c9a661');
-
-    elPanneauTete.innerHTML = `
-      <p class="panneau-fil"><b>Tes choix</b></p>
-      <h2 class="panneau-titre" id="panneau-titre">Mon mois</h2>
-      <p class="panneau-def">Ce que tu travailles maintenant, et ce que tu gardes pour la suite.</p>`;
-
-    const classement = etatPriorites().classement;
-    const suiteClassement = classement.slice(MAX_MAINTENANT);
-
-    const cibles = brouillon.current.length
-      ? brouillon.current.map((c) => ligneSelection(c, { cible: true })).join('')
-      : `<p class="sel-vide">Aucune compétence choisie pour ce mois. Trois au maximum : c'est peu, et c'est voulu — mieux vaut trois compétences travaillées qu'une liste d'intentions.</p>`;
-
-    // La suite du classement garde SON ordre : c'est celui que le membre a posé sur
-    // l'écran de récap, et le regrouper par dimension l'effacerait. Le reste de la
-    // liste d'attente, qui n'a jamais été classé, reste groupé par dimension : c'est
-    // ce qui transforme un fourre-tout en file d'attente lisible.
-    const parDim = new Map();
-    brouillon.later.filter((code) => !classement.includes(code)).forEach((code) => {
-      const c = etat.referentiel.competencies.find((x) => x.id === code);
-      if (!c) return;
-      const d = dimensionDe(c);
-      const cle = d ? d.id : '?';
-      if (!parDim.has(cle)) parDim.set(cle, { dimension: d, codes: [] });
-      parDim.get(cle).codes.push(code);
-    });
-    const ordre = etat.referentiel.dimensions.map((d) => d.id);
-    const groupes = [...parDim.entries()]
-      .sort((a, b) => ordre.indexOf(a[0]) - ordre.indexOf(b[0]))
-      .map(([id, g]) => `
-        <p class="sel-dim" style="--h: ${TEINTES_HEX[id] || '#f0ebe0'}"><i></i>${echapper(g.dimension ? g.dimension.name : '')}</p>
-        ${g.codes.map((c) => ligneSelection(c)).join('')}`).join('');
-
-    const suiteHtml = suiteClassement.length
-      ? `<p class="sel-dim sel-dim-classement"><i></i>Dans ton classement</p>
-         ${suiteClassement.map((code) => ligneSelection(code)).join('')}`
-      : '';
-
-    const plusTard = brouillon.later.length
-      ? suiteHtml + groupes
-      : `<p class="sel-vide">Rien en attente. Sur n'importe quelle compétence, « Garder pour plus tard » la range ici — y compris dans une thématique encore fermée.</p>`;
-
-    // « Réordonner » renvoie vers l'écran de récap, le seul endroit où l'ordre se
-    // décide. Sans dimension bouclée, il s'ouvre en mode global.
-    const reordonner = classement.length
-      ? '<button type="button" class="choix-lien" id="mois-reordonner">Réordonner</button>'
-      : '';
-
-    ecrireCorps(`
-      <section class="panneau-section sel-groupe">
-        <div class="sel-entete">
-          <p class="panneau-label">Ce mois-ci — ${brouillon.current.length}/${MAX_MAINTENANT}</p>
-          ${reordonner}
-        </div>
-        ${cibles}
-      </section>
-      <section class="panneau-section sel-groupe">
-        <p class="panneau-label">Pour plus tard${brouillon.later.length ? ' — ' + brouillon.later.length : ''}</p>
-        ${plusTard}
-      </section>
-      <div id="zone-remplacement"></div>
-      <p class="sel-rappel">Touche une compétence pour la retrouver dans sa constellation.</p>`);
-    elPanneauCorps.scrollTop = 0;
-
-    const boutonReordonner = document.getElementById('mois-reordonner');
-    if (boutonReordonner) boutonReordonner.addEventListener('click', () => ouvrirRecapDimension(derniereDimensionEvaluee()));
-
-    elPanneauCorps.querySelectorAll('[data-aller]').forEach((btn) => {
-      btn.addEventListener('click', () => allerVersCompetence(btn.dataset.aller));
-    });
-    elPanneauCorps.querySelectorAll('[data-promouvoir]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const code = btn.dataset.promouvoir;
-        const competence = etat.referentiel.competencies.find((c) => c.id === code);
-        if (brouillon.current.length >= MAX_MAINTENANT) {
-          proposerRemplacement(competence, () => ouvrirMois());
-          document.getElementById('zone-remplacement').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          return;
-        }
-        basculerMaintenant(code);
-        ouvrirMois();
-      });
-    });
-
-    afficherPanneau();
-    document.body.dataset.panneau = 'mois';
-  }
+  function ouvrirMois() { afficherDashboard(); }
 
   // Rejoindre une compétence dans la carte : déplie sa dimension, dessine sa
   // constellation au besoin, puis ouvre son panneau.
@@ -4347,10 +4111,9 @@
   // au positionnement initial d'une dimension entière et aux 7 compétences du thème du
   // mois en séance. L'appelant décide ce qu'il y met.
   //
-  // En audit modulaire, l'unité est la thématique : l'enregistrement se fait à sa fin,
-  // et c'est là que le parcours propose une suite. En exploration libre, c'est-à-dire
-  // sans `contexte` — une liste ouverte depuis la carte ou depuis la vue d'ensemble —
-  // le bilan reste une simple proposition d'enregistrer.
+  // Chaque réponse s'enregistre automatiquement. La fin d'une thématique propose
+  // la suite du parcours. En exploration libre, sans contexte de thématique,
+  // la fin de liste propose de revenir à la carte.
   //
   // `contexte` porte la place de la liste dans le sphérier : `{ dimensionId, themeId,
   // suite }`. Sans lui, l'écran ne sait pas dire « Thématique 2 / 5 de Alliance » ni
@@ -4431,9 +4194,8 @@
     // en exploration libre, on propose seulement d'enregistrer.
     if (situer.index >= situer.codes.length) {
       if (!situer.contexte) { rendreBilanMeSituer(); return; }
-      // Le score se lit sur TOUTES les compétences de la thématique : une passée y pèse
-      // comme un zéro. Repartir sur elles avant le résultat, c'est la différence entre
-      // un score subi et un score choisi. Proposé une fois, jamais en boucle.
+      // Les compétences passées restent hors du taux de maîtrise. Le membre peut
+      // les reprendre pour compléter son évaluation. Proposé une seule fois.
       //
       // En mode enchaîné, la question se pose une seule fois, à la fin de la dimension :
       // sept relances sur un parcours d'un seul tenant, c'est sept interruptions.
@@ -4531,12 +4293,16 @@
         <p class="situer-astuce" id="situer-astuce">${surMobile() ? astuceCourte : `${astuceLongue}<span class="tinder-clavier">Tape 1, 2 ou 3 au clavier</span>`}</p>
         <button type="button" class="situer-btn situer-passer" id="situer-passer">Suivante →</button>
       </div>`;
+    const reponses = elPanneauCorps.querySelector('.escalier');
+    reponses.id = 'situer-reponses';
+    reponses.setAttribute('aria-label', 'Où tu en es');
+    elPanneauPied.prepend(reponses);
     elPanneauCorps.scrollTop = 0;
 
     // Cocher une marche fait avancer tout seul : c'est ce qui rend le parcours fluide.
     // Le passage est retardé de 250 ms, marche colorée et astuce explicite : sans ce
     // retour, une testeuse a cru que son clic n'avait pas été pris en compte.
-    elPanneauCorps.querySelectorAll('.marche[data-niveau]').forEach((btn) => {
+    elPanneau.querySelectorAll('.marche[data-niveau]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (situer.enAttente) return;
         const n = Number(btn.dataset.niveau);
@@ -4550,7 +4316,7 @@
         situer.enAttente = true;
         btn.classList.add('audit-marche-confirmee');
         const astuce = document.getElementById('situer-astuce');
-        if (astuce) astuce.textContent = 'Enregistré, compétence suivante.';
+        if (astuce) astuce.textContent = 'Réponse retenue, compétence suivante.';
         clearTimeout(minuteurConfirmation);
         minuteurConfirmation = setTimeout(() => {
           minuteurConfirmation = null;
@@ -4627,23 +4393,17 @@
       <div class="situer-bilan">
         <span class="mark">✧</span>
         <h3>Tu as parcouru toute la liste.</h3>
-        <p>Rien n'est encore enregistré. Tu peux le faire maintenant, ou continuer à explorer la carte.</p>
+        <p>Tes réponses s’enregistrent automatiquement. Tu peux continuer à explorer la carte.</p>
         <dl class="situer-bilan-chiffres">
           <div><dt>Évaluées à l'instant</dt><dd>${nouvelles}</dd></div>
           <div><dt>Évaluées en tout</dt><dd>${situees}<span style="color:var(--stone);font-size:15px"> / ${situer.codes.length}</span></dd></div>
         </dl>
         <div class="situer-pied" style="justify-content:center">
-          <button type="button" class="situer-btn" id="situer-enregistrer" style="border-color:var(--gold);background:rgba(201,166,97,.16);color:var(--gold-bright)">Enregistrer</button>
           <button type="button" class="situer-btn" id="situer-fermer">Revenir à la carte</button>
         </div>
       </div>`);
     elPanneauCorps.scrollTop = 0;
 
-    document.getElementById('situer-enregistrer').addEventListener('click', async () => {
-      await enregistrer();
-      situer.situeesAuDebut = situer.codes.filter(estEvaluee).length;
-      rendreBilanMeSituer();
-    });
     document.getElementById('situer-fermer').addEventListener('click', fermerPanneau);
   }
 
@@ -4652,8 +4412,8 @@
   // ============================================================
   // L'audit ne se joue plus d'un bloc sur 192 compétences : le membre choisit une
   // dimension, puis une thématique, s'évalue dessus, voit son score, et décide de la
-  // suite. La thématique est l'unité — c'est elle qui déclenche l'enregistrement, et
-  // c'est à sa fin que le parcours propose une bifurcation plutôt qu'une ligne droite.
+  // suite. Chaque réponse est envoyée au serveur. La fin de thématique attend les
+  // dernières confirmations et propose de choisir la suite du parcours.
 
   // --- État « passée » ---------------------------------------------------------
   // Trois statuts, pas deux : « non vue » et « vue mais laissée de côté » sont des
@@ -4675,17 +4435,6 @@
   // compétences passées et le repère de reprise, eux, doivent survivre à ce cas —
   // ils décrivent un parcours, pas une modification en attente. On les réécrit donc
   // à la main quand l'écriture automatique vient de les emporter.
-  function persisterAudit() {
-    const priorites = brouillon.priorites;
-    const aDesPriorites = Boolean(priorites) && (
-      Object.keys(priorites.themes || {}).length > 0
-      || Object.keys(priorites.dimensions || {}).length > 0
-      || (priorites.classement || []).length > 0);
-    if ((brouillon.passees || []).length === 0 && !brouillon.derniere && !aDesPriorites) return;
-    try {
-      localStorage.setItem(cleBrouillon(), JSON.stringify({ ...brouillon, le: Date.now() }));
-    } catch { /* stockage indisponible : on continue sans filet */ }
-  }
 
   function memoriserAudit() {
     appliquerChangement(() => {});
@@ -4695,6 +4444,7 @@
   function marquerPassee(code) {
     brouillon.passees = [...new Set([...(brouillon.passees || []), code])];
     memoriserAudit();
+    sauvegardeReponses().request();
   }
 
   // Évaluer une compétence la sort des passées : le statut suit le dernier geste.
@@ -4706,22 +4456,10 @@
 
   // Repère de reprise : où le membre en était, à la compétence près. Simple signet,
   // donc on l'écrit sans repasser par un redessin complet de la carte.
-  function noterDerniere(contexte, code) {
-    if (!contexte) return;
-    const avant = brouillon.derniere;
-    if (avant && avant.themeId === contexte.themeId && avant.code === code) return;
-    brouillon.derniere = { dimensionId: contexte.dimensionId, themeId: contexte.themeId, code };
-    // Simple signet : pas de redessin. Le bloc d'accueil est masqué tant que le panneau
-    // est ouvert, le rafraîchir à chaque question ne servait à personne.
-    persisterAudit();
-  }
 
   // --- Priorités et classement --------------------------------------------------
-  // Trois priorités par thématique, trois par dimension, et UN classement qui les
-  // ordonne toutes. Le classement est la seule source d'ordre : « maintenant » et
-  // « plus tard » en sont dérivés, ici comme sur le serveur. Mon mois, la carte et la
-  // synthèse continuent donc de lire `selections` sans rien savoir des priorités.
-  const PRIORITES_MAX = 3;
+  // Une liste commune : trois actives au maximum, une attente indépendante.
+  // Les groupes historiques restent lisibles pour les anciens comptes.
 
   function etatPriorites() {
     const p = brouillon.priorites;
@@ -4735,95 +4473,20 @@
     return p;
   }
 
-  const prioritesDuTheme = (themeId) => [...(etatPriorites().themes[themeId] || [])];
-  const prioritesDeLaDimension = (dimensionId) => {
-    const liste = etatPriorites().dimensions[dimensionId];
-    return Array.isArray(liste) ? [...liste] : null;
-  };
-  // Une dimension est « consolidée » dès que la clé existe, même vide : avoir regardé
-  // ses priorités et n'en retenir aucune n'est pas la même chose que ne pas l'avoir
-  // encore fait. La distinction décide si les priorités de thématique remontent.
-  const dimensionConsolidee = (dimensionId) => Array.isArray(etatPriorites().dimensions[dimensionId]);
-
-  // Les codes qui ont leur place au classement : les retenues de chaque dimension
-  // consolidée, et, pour une dimension qui ne l'est pas encore, les priorités de ses
-  // thématiques. Une priorité de thématique compte donc dès qu'elle est cochée.
-  function codesAttendusAuClassement() {
-    const attendus = [];
-    etat.referentiel.dimensions.forEach((dimension) => {
-      const retenues = prioritesDeLaDimension(dimension.id);
-      if (retenues) { attendus.push(...retenues); return; }
-      themesDeDimension(dimension).forEach((theme) => attendus.push(...prioritesDuTheme(theme.id)));
-    });
-    return [...new Set(attendus)];
-  }
-
-  // Recompose le classement : ce qui y figure garde sa place, ce qui vient d'être
-  // priorisé arrive à la suite. Réordonner est une décision du membre, une
-  // recomposition ne doit jamais l'effacer. Les retraits passent par des gestes
-  // explicites, jamais par la recomposition.
-  function recomposerClassement() {
-    const p = etatPriorites();
-    p.classement = [...p.classement, ...codesAttendusAuClassement().filter((code) => !p.classement.includes(code))];
-  }
-
-  // Miroir exact de `deriverSelections` côté serveur : les trois premières du
-  // classement sont les cibles du mois, la suite rejoint la file d'attente.
-  function deriverSelectionsLocales() {
-    const p = etatPriorites();
-    if (p.classement.length === 0) return;
-    const ouverte = (code) => estOuverte(competenceParCode(code)?.theme);
-    const tete = p.classement.slice(0, MAX_MAINTENANT);
-    const current = tete.filter(ouverte);
-    brouillon.later = [...new Set([
-      ...tete.filter((code) => !ouverte(code)),
-      ...p.classement.slice(MAX_MAINTENANT),
-      ...Object.values(p.themes).flat(),
-      // Ce que le membre travaillait AVANT d'avoir un classement entre ici, en tête de
-      // l'ancienne file d'attente. Sans cette ligne, les trois priorités choisies par
-      // l'ancienne synthèse sortaient du modèle au premier classement.
-      ...brouillon.current,
-      ...brouillon.later,
-    ])].filter((code) => !current.includes(code));
-    brouillon.current = current;
-  }
-
   function memoriserPriorites() {
-    recomposerClassement();
-    deriverSelectionsLocales();
-    appliquerChangement(() => {});
+    if (conflitSnapshot) { ouvrirConflit(); return; }
+    appliquerChangement(() => Object.assign(brouillon, SpherierPriorities.materialize(brouillon)));
     persisterAudit();
   }
-
-  // Déplace un code à une position du classement sans jamais le dupliquer.
-  function deplacerDansClassement(code, position) {
-    const p = etatPriorites();
-    const sans = p.classement.filter((item) => item !== code);
-    const index = Math.max(0, Math.min(position, sans.length));
-    p.classement = [...sans.slice(0, index), code, ...sans.slice(index)];
-  }
-
-  // Retirer = sortir du classement ET des priorités qui l'alimentent. Sans le second
-  // geste, la recomposition suivante ferait revenir la compétence retirée.
-  function retirerDuClassement(code) {
-    const p = etatPriorites();
-    p.classement = p.classement.filter((item) => item !== code);
-    [p.themes, p.dimensions].forEach((groupe) => {
-      Object.keys(groupe).forEach((cle) => {
-        groupe[cle] = groupe[cle].filter((item) => item !== code);
-      });
-    });
-    brouillon.current = brouillon.current.filter((item) => item !== code);
-    brouillon.later = brouillon.later.filter((item) => item !== code);
-    memoriserPriorites();
-  }
+  function deriverSelectionsLocales() { Object.assign(brouillon, SpherierPriorities.read(brouillon, MAX_MAINTENANT, code => estOuverte(competenceParCode(code)?.theme))); }
+  function retirerDuClassement(code) { return changerPriorite('remove', code); }
 
   // Signature canonique : l'ordre du classement compte, celui des cases cochées non.
   function signaturePriorites(p) {
     const q = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
     const groupe = (obj) => Object.keys(obj || {}).sort()
       .map((cle) => cle + ':' + [...(obj[cle] || [])].sort().join(',')).join('|');
-    return `${groupe(q.themes)}#${groupe(q.dimensions)}#${(q.classement || []).join(',')}`;
+    return `${q.mode || 'legacy'}#${q.initialized === true ? '1' : '0'}#${groupe(q.themes)}#${groupe(q.dimensions)}#${(q.classement || []).join(',')}`;
   }
 
   // L'accueil porte le sous-texte de reprise : il se met à jour quand on le redécouvre.
@@ -4840,7 +4503,7 @@
     const cible = evenement.target;
     if (cible && (cible.tagName === 'INPUT' || cible.tagName === 'TEXTAREA' || cible.isContentEditable)) return;
     if (['1', '2', '3'].includes(evenement.key)) {
-      const marche = elPanneauCorps.querySelector(`.marche[data-niveau="${evenement.key}"]`);
+      const marche = elPanneau.querySelector(`.marche[data-niveau="${evenement.key}"]`);
       if (!marche) return;
       evenement.preventDefault();
       marche.click();
@@ -4883,9 +4546,8 @@
       passees,
       aFaire,
       complete: aFaire.length === 0,
-      // Même formule que `scoreThemeAudit` : le score se lit sur TOUTES les
-      // compétences de la thématique, une passée pèse donc comme un zéro.
-      score: codes.length ? Math.round((somme / (codes.length * 3)) * 100) : 0,
+      // La maîtrise porte uniquement sur les compétences évaluées.
+      score: scoreCodes(codes).percent,
     };
   }
 
@@ -4899,7 +4561,7 @@
       codes,
       evaluees: codes.filter(estEvaluee).length,
       complete: themes.length > 0 && themes.every((item) => item.complete),
-      score: codes.length ? Math.round((somme / (codes.length * 3)) * 100) : 0,
+      score: scoreCodes(codes).percent,
     };
   }
 
@@ -4919,30 +4581,18 @@
     return { restants, minutes: Math.max(1, Math.round((restants * 20) / 60)) };
   }
 
-  // Mention de score d'un territoire de la carte : la part maîtrisée de ce qui a été
-  // évalué, et sur combien de thématiques elle repose. Rapportée au total des
-  // compétences, une dimension à peine entamée afficherait un score d'échec ; attendre
-  // l'audit complet, comme avant, laissait la carte sans le moindre pourcentage alors
-  // que la synthèse s'ouvre désormais sur un audit partiel.
-  function mentionScoreCiel(codes, themes) {
-    const evaluees = codes.filter(estEvaluee);
-    const complets = themes.filter((theme) => etatTheme(theme).complete).length;
-    const comptes = `${evaluees.length}/${codes.length} évaluées`;
-    if (evaluees.length === 0) {
-      return { pct: null, texte: 'Pas encore évalué', comptes, compte: 'Pas encore évalué', score: '' };
-    }
-    if (complets === 0) {
-      return { pct: null, texte: 'Score à la fin de la thématique', comptes, compte: comptes, score: '' };
-    }
-    const maitrisees = evaluees.filter((code) => brouillon.levels[code] >= NIVEAU_ACQUIS).length;
-    const pct = Math.round((maitrisees / evaluees.length) * 100);
-    const suite = `maîtrisées sur ${complets}/${themes.length} thématiques`;
+  // Maîtrise parmi les réponses évaluées et couverture du référentiel.
+  function mentionScoreCiel(codes) {
+    const mesure = scoreCodes(codes);
+    const pct = mesure.percent;
+    const couverture = mesure.total ? Math.round(mesure.evaluated / mesure.total * 100) : 0;
+    const comptes = `${couverture} % évaluées`;
     return {
       pct,
-      texte: `${pct} % ${suite}`,
+      texte: pct === null ? `Non évalué · ${comptes}` : `${pct} % maîtrisées sur ${comptes}`,
       comptes,
       compte: comptes,
-      score: `<b class="ciel-score">${pct} %</b> ${suite} · `,
+      score: pct === null ? 'Non évalué · ' : `<b class="ciel-score">${pct} %</b> maîtrisées sur `,
     };
   }
 
@@ -4987,42 +4637,13 @@
   // pour proposer la bifurcation la plus probable en premier.
   // `depart` : une thématique déjà complète n'a plus rien « à faire », la reprise
   // l'enverrait droit au résultat. Repartir de zéro est ce qu'on attend d'un « Revoir ».
-  function evaluerTheme(dimensionId, themeId, suite = 'theme', { depart = null } = {}) {
-    const dimension = dimensionParId(dimensionId);
-    const theme = themeParId(themeId);
-    if (!dimension || !theme) { ouvrirChoixDimension(); return; }
-    ouvrirMeSituer({
-      codes: codesDeTheme(theme.id),
-      titre: theme.name,
-      teinte: TEINTES_HEX[dimension.id] || '#c9a661',
-      depart,
-      contexte: { dimensionId: dimension.id, themeId: theme.id, suite },
-    });
-  }
 
   // « Évaluer toute la dimension » : on enchaîne les thématiques non complètes dans
   // l'ordre, une à la fois, avec un résultat entre chacune.
-  function evaluerDimension(dimensionId) {
-    const dimension = dimensionParId(dimensionId);
-    if (!dimension) { ouvrirChoixDimension(); return; }
-    const suivante = themesDeDimension(dimension).find((theme) => !etatTheme(theme).complete);
-    if (!suivante) { ouvrirResultatDimension(dimension.id); return; }
-    evaluerTheme(dimension.id, suivante.id, 'dimension');
-  }
 
   // Reprise : on retourne là où le membre s'est arrêté, à la compétence près. Sans
   // repère utilisable — première visite, ou thématique terminée depuis — on repose la
   // question du départ plutôt que d'imposer un point de reprise arbitraire.
-  function reprendreAudit() {
-    const repere = brouillon.derniere;
-    const theme = repere ? themeParId(repere.themeId) : null;
-    const dimension = repere ? dimensionParId(repere.dimensionId) : null;
-    if (theme && dimension && !etatTheme(theme).complete) {
-      evaluerTheme(dimension.id, theme.id, 'theme');
-      return;
-    }
-    ouvrirChoixDimension();
-  }
 
   // --- Écran « Choisir une dimension » -----------------------------------------
   // Les écrans de résultat s'ouvrent agrandis : ils tiennent deux colonnes, et le
@@ -5049,7 +4670,7 @@
 
   function jauge(faits, total) {
     const pct = total ? Math.round((faits / total) * 100) : 0;
-    return `<span class="choix-jauge" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
+    return `<span class="choix-jauge" aria-hidden="true"><i style="width:${pct ?? 0}%"></i></span>`;
   }
 
   // Avec une catégorie, l'écran se resserre sur ses dimensions et prend son nom ; sans
@@ -5142,7 +4763,7 @@
           <p class="choix-theme-rang">Thématique ${index + 1} / ${info.themes.length}</p>
           <h3 class="choix-theme-nom">${echapper(item.theme.name)}</h3>
           ${item.theme.definition ? `<p class="choix-theme-def">${echapper(item.theme.definition)}</p>` : ''}
-          <p class="choix-theme-meta">${item.codes.length} compétence${item.codes.length > 1 ? 's' : ''} · ${avancement}${item.complete ? ` · ${pctHtml(item.score)} de maîtrise` : ''}</p>
+          <p class="choix-theme-meta">${item.codes.length} compétence${item.codes.length > 1 ? 's' : ''} · ${avancement}${item.complete ? ` · ${maitriseHtml(item.score, 'de maîtrise')}` : ''}</p>
           ${jauge(item.evaluees.length, item.codes.length)}
         </div>
         <button type="button" class="choix-evaluer" data-evaluer-theme="${echapper(item.theme.id)}">${item.complete ? 'Revoir' : (item.evaluees.length + item.passees.length > 0 ? 'Continuer' : 'Évaluer')}</button>
@@ -5152,7 +4773,7 @@
     ecrireCorps(`<div class="choix-ecran">
       ${restantes.length > 0
         ? `<button type="button" class="choix-principal" id="choix-toute-dimension">Évaluer toute la dimension<small>${restantes.length} thématique${restantes.length > 1 ? 's' : ''} restante${restantes.length > 1 ? 's' : ''}, enchaînées dans l'ordre</small></button>`
-        : `<p class="choix-acheve">Cette dimension est complète : ${pctHtml(info.score)} de maîtrise.</p>`}
+        : `<p class="choix-acheve">Cette dimension est complète : ${maitriseHtml(info.score, 'de maîtrise')}.</p>`}
       <div class="choix-themes">${lignes}</div>
       <button type="button" class="choix-lien" id="choix-changer-dimension">Changer de dimension</button>
     </div>`);
@@ -5190,11 +4811,11 @@
     ecrireCorps(`<div class="encourage-passees">
       <span class="mark">✧</span>
       <h3 class="encourage-titre" id="panneau-titre">Il te reste ${oubliees.length} compétence${oubliees.length > 1 ? 's' : ''} passée${oubliees.length > 1 ? 's' : ''} dans cette ${enchaine ? 'dimension' : 'thématique'}.</h3>
-      <p class="encourage-texte">Le score est plus juste quand tout est évalué.</p>
+      <p class="encourage-texte">Les compétences passées restent hors du calcul. Tu peux les reprendre quand tu le souhaites.</p>
       ${listeCompetences(oubliees)}
       <div class="encourage-boutons">
         <button type="button" class="encourage-primaire" id="encourage-terminer">Terminer ${enchaine ? 'la dimension' : 'la thématique'}</button>
-        <button type="button" class="situer-btn" id="encourage-resultat">Voir mon résultat quand même</button>
+        <button type="button" class="situer-btn" id="encourage-resultat">Voir mon résultat</button>
       </div>
     </div>`);
     elPanneauCorps.scrollTop = 0;
@@ -5226,49 +4847,13 @@
   // contexte suit la compétence affichée : c'est lui qui dit, à chaque instant, dans
   // quelle thématique on se trouve, et c'est son changement qui déclenche
   // l'enregistrement silencieux de celle qu'on vient de finir.
-  function codesEnchaines(dimension) {
-    return themesDeDimension(dimension)
-      .filter((theme) => !etatTheme(theme).complete)
-      .flatMap((theme) => codesDeTheme(theme.id));
-  }
 
-  function evaluerDimensionEnchainee(dimensionId) {
-    const dimension = dimensionParId(dimensionId);
-    if (!dimension) { ouvrirChoixDimension(); return; }
-    const codes = codesEnchaines(dimension);
-    if (codes.length === 0) { ouvrirResultatDimension(dimension.id, 'dimension'); return; }
-    const premier = competenceParCode(codes[0]);
-    ouvrirMeSituer({
-      codes,
-      titre: dimension.name,
-      teinte: TEINTES_HEX[dimension.id] || '#c9a661',
-      contexte: {
-        dimensionId: dimension.id,
-        themeId: premier ? premier.theme : null,
-        suite: 'dimension',
-        // Ce drapeau est tout ce qui distingue les deux modes : même écran, même
-        // enregistrement, seule la longueur de la liste et les bornes changent.
-        enchaine: true,
-      },
-    });
-  }
 
   // Met le contexte à jour sur la compétence affichée. Renvoie la thématique qu'on
   // vient de quitter, ou `null` si l'on est toujours dans la même.
-  function suivreThemeEnchaine() {
-    const contexte = situer && situer.contexte;
-    if (!contexte || !contexte.enchaine) return null;
-    const competence = competenceParCode(situer.codes[situer.index]);
-    const courant = competence ? competence.theme : contexte.themeId;
-    if (!courant || courant === contexte.themeId) return null;
-    const precedent = contexte.themeId;
-    contexte.themeId = courant;
-    return precedent;
-  }
 
-  // Enregistrement de fin de thématique en mode enchaîné : pas d'écran de résultat, pas
-  // d'interruption, un bandeau et c'est tout. La promesse « tes réponses sont
-  // enregistrées à la fin de chaque thématique » tient aussi dans ce mode.
+  // En fin de thématique enchaînée, attendre les dernières confirmations.
+  // Les réponses sont déjà envoyées au fil des choix.
   async function enregistrerThemeSilencieux(themeId) {
     if (!estModifie() && !passeesDivergent()) return;
     const theme = themeParId(themeId);
@@ -5278,15 +4863,13 @@
     // compétence suivante, et deux lignes en recouvraient l'énoncé pendant quatre
     // secondes. La confirmation tient en une phrase, le parcours continue dessous.
     if (ok && theme) {
-      bandeau(`Thématique enregistrée · ${etatTheme(theme).score} % de maîtrise`, '', 'succes');
+      bandeau(`Thématique enregistrée · ${maitriseTexte(etatTheme(theme).score)}`, '', 'succes');
     }
   }
 
   // --- Fin de thématique --------------------------------------------------------
-  // La thématique terminée est le point d'enregistrement : c'est la promesse faite sur
-  // l'accueil, et c'est la pause naturelle du parcours. Plus de coupure arbitraire
-  // toutes les trente compétences, qui tombait de toute façon au mauvais endroit dès
-  // qu'une compétence avait été passée.
+  // La fin de thématique attend les derniers changements encore en cours d’envoi.
+  // Chaque réponse a déjà déclenché sa sauvegarde automatique.
   async function terminerTheme() {
     const contexte = situer && situer.contexte;
     // `enAttente` ne couvre que les 250 ms du retour visuel : sans ce second verrou, un
@@ -5316,18 +4899,16 @@
       // Le bandeau posé par `enregistrer` est générique : on le réécrit avec le score,
       // pour que la maîtrise se lise à l'instant où la thématique se referme.
       if (enregistrement === 'ok' && theme) {
-        bandeau(`Thématique enregistrée · ${etatTheme(theme).score} % de maîtrise`,
+        bandeau(`Thématique enregistrée · ${maitriseTexte(etatTheme(theme).score)}`,
           'Tes réponses sont en sécurité. Tu peux continuer ou t\'arrêter là.', 'succes');
       }
     }
-    // Dernière thématique du référentiel : le parcours ne renvoie pas vers un résultat
-    // de thématique de plus, il s'ouvre sur la carte entière.
-    if (auditModulaireComplet()) { ouvrirResultatAudit(true); return; }
+    // La dernière thématique propose elle aussi de garder des compétences pour
+    // plus tard. Son bloc de suite mène alors directement à « Mon suivi ».
     ouvrirResultatTheme({ dimensionId, themeId, suite, enregistrement, libelleAuto });
   }
 
-  // Fin d'un enchaînement de dimension. La dernière thématique n'a pas encore été
-  // enregistrée : elle ne l'est qu'au passage à la suivante, et il n'y en a pas.
+  // Fin d'un enchaînement de dimension : attendre les dernières réponses en cours.
   async function terminerDimension() {
     const contexte = situer && situer.contexte;
     if (!contexte || situer.enregistrementEnCours) return;
@@ -5340,7 +4921,7 @@
       // Le bandeau posé par `enregistrer` annonce une thématique : ici c'est la dimension
       // entière qui vient de se refermer, et c'est son score que le membre attend.
       if (ok && dimension) {
-        bandeau(`Dimension enregistrée · ${etatDimension(dimension).score} % de maîtrise`,
+        bandeau(`Dimension enregistrée · ${maitriseTexte(etatDimension(dimension).score)}`,
           'Tes réponses sont en sécurité.', 'succes');
       }
     }
@@ -5387,6 +4968,7 @@
   // thématique, une autre dimension, ou l'arrêt. Le choix mis en avant est celui que
   // le membre a annoncé en entrant.
   function blocPoursuivreHtml(dimension, suite) {
+    if (auditModulaireComplet()) return suiteSuiviHtml();
     const restantes = themesDeDimension(dimension).filter((item) => !etatTheme(item).complete);
     const suivante = restantes[0] || null;
     const complets = themesComplets().length;
@@ -5395,7 +4977,7 @@
       suivante
         ? (() => {
           const reste = resteDeTheme(suivante);
-          return `<button type="button" class="audit-suite-choix principal poursuivre-primaire" data-suite="continuer" style="--h:${echapper(TEINTES_HEX[dimension.id] || '#c9a661')}">Continuer avec la suite de cette dimension<small>${echapper(suivante.name)} · ~${reste.restants} compétence${reste.restants > 1 ? 's' : ''}, environ ${reste.minutes} min</small></button>`;
+          return `<button type="button" class="audit-suite-choix principal poursuivre-primaire" data-suite="continuer" style="--h:${echapper(TEINTES_HEX[dimension.id] || '#c9a661')}"><span class="audit-suite-libelle">Continuer cette dimension <span aria-hidden="true">→</span></span><small>Prochaine thématique : ${echapper(suivante.name)} · ~${reste.restants} compétence${reste.restants > 1 ? 's' : ''}, environ ${reste.minutes} min</small></button>`;
         })()
         : '',
       // Dimension complète : plus rien à choisir dans cette dimension, le choix disparaît.
@@ -5407,12 +4989,24 @@
     ].filter(Boolean).join('');
 
     return `<div class="audit-poursuivre">
-      <p class="audit-poursuivre-titre">Poursuivre</p>
+      <p class="audit-poursuivre-titre">Poursuivre mon évaluation</p>
       <div class="audit-suites">${choix}</div>
       ${complets > 0
-        ? `<button type="button" class="choix-lien" data-suite="synthese">Voir ma synthèse · ${complets} thématique${complets > 1 ? 's' : ''} sur ${totalThemes} évaluée${complets > 1 ? 's' : ''}</button>`
+        ? `<button type="button" class="choix-lien" data-suite="synthese">Voir ma synthèse · ${complets} thématique${complets > 1 ? 's' : ''} sur ${totalThemes} parcourue${complets > 1 ? 's' : ''}</button>`
         : ''}
     </div>`;
+  }
+
+  function suiteSuiviHtml() {
+    const remaining = etat.referentiel.competencies.filter(c => !estEvaluee(c.id)).length;
+    const hasReserve = PrioritesUI.state().later.length > 0;
+    return `<section class="audit-poursuivre audit-vers-suivi" aria-label="La suite de mon audit">
+      <h3 class="audit-poursuivre-titre">${remaining ? 'Toutes les thématiques sont parcourues' : 'Ton audit est terminé'}</h3>
+      <p>${hasReserve ? 'Retrouve les compétences de ton backlog de travail dans « Mon suivi ».' : 'Dans « Mon suivi », retrouve les compétences de ton audit.'} Choisis jusqu’à trois priorités et prépare tes prochaines actions.</p>
+      ${remaining ? `<p>${remaining} compétence${remaining > 1 ? 's restent' : ' reste'} à évaluer. Tu pourras y revenir quand tu le souhaites.</p>` : ''}
+      <button type="button" class="audit-suite-choix principal poursuivre-primaire" data-suite="suivi"><span class="audit-suite-libelle">Organiser les priorités dans « Mon suivi » <span aria-hidden="true">→</span></span></button>
+      <button type="button" class="choix-lien" data-suite="synthese">Voir ma synthèse</button>
+    </section>`;
   }
 
   function brancherPoursuivre(dimension) {
@@ -5423,6 +5017,7 @@
         else if (action === 'theme') ouvrirChoixTheme(dimension.id);
         else if (action === 'dimension') ouvrirChoixDimension();
         else if (action === 'synthese') ouvrirResultatAudit(brouillon.current.length === MAX_MAINTENANT);
+        else if (action === 'suivi') void ouvrirSuivi('priorites');
         else { majAuditInitial(); fermerPanneau(); }
       });
     });
@@ -5440,41 +5035,13 @@
       ? 'Dimension complète ! Tu peux voir ton résultat de dimension.'
       : `Encore ${restants} thématique${restants > 1 ? 's' : ''} et tu auras ta carte complète de ${echapper(dimension.name)}.`;
     return `<div class="encourage-dimension" style="--h:${echapper(teinte)}">
-      <p class="encourage-progression">${echapper(dimension.name)} : ${complets} thématique${complets > 1 ? 's' : ''} sur ${total} évaluée${complets > 1 ? 's' : ''}</p>
+      <p class="encourage-progression">${echapper(dimension.name)} : ${complets} thématique${complets > 1 ? 's' : ''} sur ${total} parcourue${complets > 1 ? 's' : ''}</p>
       <span class="encourage-barre" aria-hidden="true">${segments}</span>
       <p class="encourage-suite">${phrase}</p>
     </div>`;
   }
 
-  // --- Priorités de thématique (section insérée dans l'écran de résultat) --------
-  // Les sections repliées par « Je choisirai plus tard » le restent le temps de la
-  // session : le membre a dit non, on ne le lui redemande pas à chaque aller-retour.
-  const prioritesRepliees = new Set();
-  let minuteurPriorites = null;
-
-  // Cocher une priorité ne déclenche pas un appel réseau par clic : l'enregistrement
-  // part deux secondes après le dernier geste, et tout de suite si le membre poursuit.
-  function planifierEnregistrementPriorites() {
-    clearTimeout(minuteurPriorites);
-    minuteurPriorites = setTimeout(() => { minuteurPriorites = null; void enregistrer(); }, 2000);
-  }
-
-  function enregistrerPrioritesMaintenant() {
-    if (minuteurPriorites === null) return;
-    clearTimeout(minuteurPriorites);
-    minuteurPriorites = null;
-    void enregistrer();
-  }
-
-  // Candidates d'une thématique : les compétences situées qui ne sont pas maîtrisées,
-  // de la moins maîtrisée à la plus maîtrisée. Une compétence jamais située ne peut pas
-  // devenir une priorité, une maîtrisée n'a plus rien à donner.
-  function candidatesPrioritesTheme(themeId) {
-    return codesDeTheme(themeId)
-      .filter((code) => estEvaluee(code) && brouillon.levels[code] < NIVEAU_ACQUIS)
-      .sort((a, b) => brouillon.levels[a] - brouillon.levels[b]
-        || ((competenceParCode(a)?.order ?? 0) - (competenceParCode(b)?.order ?? 0)));
-  }
+  // Priority selection is shared across themes, cards, synthesis and practice.
 
   function pastilleNiveau(code) {
     const niveau = brouillon.levels[code] ?? 0;
@@ -5497,139 +5064,13 @@
     </details>`;
   }
 
-  function ligneChoixPriorite(code, { cle, retenue, origine = '', proposee = false }) {
-    const competence = competenceParCode(code);
-    if (!competence) return '';
-    return `<div class="prio-ligne${retenue ? ' retenue' : ''}" data-ligne-priorite="${echapper(code)}">
-      <label class="prio-choix">
-        <input type="checkbox" class="prio-case" data-${cle}="${echapper(code)}"${retenue ? ' checked' : ''}>
-        <span class="prio-texte">
-          <span class="prio-nom">${lierLexique(typoFr(echapper(competence.name)), { dansBouton: true })}</span>
-          <span class="prio-meta">
-            ${pastilleNiveau(code)}
-            ${origine ? `<span class="prio-origine">${echapper(origine)}</span>` : ''}
-            ${proposee ? '<span class="prio-proposee">proposée</span>' : ''}
-          </span>
-        </span>
-      </label>
-      ${ficheRepliee(code)}
-    </div>`;
-  }
-
-  function sectionPrioritesTheme(themeId) {
-    const theme = themeParId(themeId);
-    if (!theme) return '';
-    const candidates = candidatesPrioritesTheme(themeId);
-    const retenues = prioritesDuTheme(themeId);
-
-    let corps;
-    if (prioritesRepliees.has(themeId)) {
-      corps = `<p class="prio-repliee">Tu choisiras plus tard. Tes priorités t'attendront à la fin de la dimension.</p>
-        <div class="prio-actions">
-          <button type="button" class="choix-lien" data-priorites-deplier="${echapper(themeId)}">Choisir maintenant</button>
-        </div>`;
-    } else if (candidates.length === 0) {
-      corps = `<p class="audit-bilan-aide">${codesDeTheme(themeId).some(estEvaluee)
-        ? 'Tout est maîtrisé ici, rien à prioriser.'
-        : "Tu n'as encore situé aucune compétence de cette thématique : rien à prioriser."}</p>`;
-    } else {
-      corps = `<p class="audit-bilan-aide">Parmi ce qu'il te reste à travailler, retiens jusqu'à trois priorités. Tu les consolideras à la fin de la dimension.</p>
-        <div class="prio-liste">
-          ${candidates.map((code) => ligneChoixPriorite(code, { cle: 'priorite-theme', retenue: retenues.includes(code) })).join('')}
-        </div>
-        <p class="prio-alerte" id="priorites-theme-alerte" role="status"></p>
-        <div class="prio-actions">
-          <button type="button" class="choix-lien" data-priorites-replier="${echapper(themeId)}">Je choisirai plus tard</button>
-        </div>`;
-    }
-
-    return `<section class="audit-bilan-section prio-section" id="priorites-theme" data-theme-priorites="${echapper(themeId)}">
-      <p class="audit-bilan-label">Tes priorités pour cette thématique</p>
-      <div class="prio-tete">
-        <p class="prio-compteur" id="priorites-theme-compteur" role="status">${retenues.length} / ${PRIORITES_MAX} choisie${retenues.length > 1 ? 's' : ''}</p>
-      </div>
-      ${corps}
-    </section>`;
-  }
-
-  // Un mot du lexique vit à l'intérieur du `<label>` qui porte la case. Cliquer dessus
-  // pour lire la définition cocherait la priorité par-dessus le marché : c'est le
-  // comportement natif du label, aucun `return` dans un gestionnaire ne l'arrête.
-  function protegerMotsLexique(section) {
-    section.querySelectorAll('.prio-choix').forEach((etiquette) => {
-      etiquette.addEventListener('click', (evenement) => {
-        if (evenement.target.closest('.lex-mot')) evenement.preventDefault();
-      });
-    });
-  }
-
-  function rafraichirSectionPrioritesTheme(themeId) {
+  function sectionPrioritesTheme(themeId) { return PrioritesUI.section(codesDeTheme(themeId)); }
+  function brancherPrioritesTheme(themeId, options) {
+    const scroll = () => elPanneauCorps.scrollTop;
     const section = document.getElementById('priorites-theme');
-    if (!section) return;
-    section.outerHTML = sectionPrioritesTheme(themeId);
-    brancherSectionPrioritesTheme(themeId);
-  }
-
-  function brancherSectionPrioritesTheme(themeId) {
-    const section = document.getElementById('priorites-theme');
-    if (!section) return;
-    protegerMotsLexique(section);
-    const compteur = document.getElementById('priorites-theme-compteur');
-    const alerte = document.getElementById('priorites-theme-alerte');
-
-    section.querySelectorAll('[data-priorite-theme]').forEach((case_) => {
-      case_.addEventListener('change', () => {
-        const code = case_.dataset.prioriteTheme;
-        const p = etatPriorites();
-        const retenues = prioritesDuTheme(themeId);
-        if (case_.checked && retenues.length >= PRIORITES_MAX) {
-          // Refus sur place plutôt que case grisée : le membre voit pourquoi, et sait
-          // quoi faire. La case revient d'elle-même à son état précédent.
-          case_.checked = false;
-          if (alerte) alerte.textContent = `Trois priorités au maximum. Décoche-en une pour en choisir une autre.`;
-          return;
-        }
-        if (alerte) alerte.textContent = '';
-        p.themes[themeId] = case_.checked
-          ? [...retenues, code]
-          : retenues.filter((item) => item !== code);
-        // Décocher sort la compétence du classement : sans cela, la recomposition la
-        // garderait et elle réapparaîtrait en fin de dimension.
-        if (!case_.checked && !codesAttendusAuClassement().includes(code)) {
-          p.classement = p.classement.filter((item) => item !== code);
-          brouillon.later = brouillon.later.filter((item) => item !== code);
-        }
-        memoriserPriorites();
-        const total = prioritesDuTheme(themeId).length;
-        if (compteur) compteur.textContent = `${total} / ${PRIORITES_MAX} choisie${total > 1 ? 's' : ''}`;
-        const ligne = section.querySelector(`[data-ligne-priorite="${CSS.escape(code)}"]`);
-        if (ligne) ligne.classList.toggle('retenue', case_.checked);
-        planifierEnregistrementPriorites();
-      });
-    });
-
-    section.querySelectorAll('[data-priorites-replier]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        prioritesRepliees.add(bouton.dataset.prioritesReplier);
-        rafraichirSectionPrioritesTheme(themeId);
-      });
-    });
-    section.querySelectorAll('[data-priorites-deplier]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        prioritesRepliees.delete(bouton.dataset.prioritesDeplier);
-        rafraichirSectionPrioritesTheme(themeId);
-      });
-    });
-  }
-
-  function brancherPrioritesTheme(themeId) {
-    brancherSectionPrioritesTheme(themeId);
-    // Poursuivre sans attendre les deux secondes : le membre quitte l'écran, ce qu'il
-    // vient de cocher part avec lui. Branché avant les gestionnaires de navigation,
-    // qui réécrivent le corps du panneau.
-    elPanneauCorps.querySelectorAll('[data-suite], #audit-voir-dimension').forEach((bouton) => {
-      bouton.addEventListener('click', enregistrerPrioritesMaintenant);
-    });
+    const origin = { label:'Bilan de la thématique', run:() => { ouvrirResultatTheme(options); elPanneauCorps.scrollTop = origin.scroll || 0; } };
+    section.addEventListener('click', () => { origin.scroll = scroll(); }, true);
+    PrioritesUI.bind(section, origin); PrioritesUI.updateStatus();
   }
 
   // --- Écran « Résultat de la thématique » --------------------------------------
@@ -5670,10 +5111,11 @@
         : ''}
       <div class="audit-bilan-tete">
         <h3 class="audit-bilan-nom">${lierLexique(typoFr(echapper(theme.name)))}</h3>
-        <p class="audit-bilan-score">${pctHtml(info.score)} de maîtrise</p>
+        <p class="audit-bilan-score">${maitriseHtml(info.score, 'de maîtrise')}</p>
       </div>
       ${progressionDimensionHtml(dimension, teinte)}
-      <button type="button" class="choix-lien audit-modifier" id="audit-modifier-theme">Modifier mes positionnements</button>
+      <button type="button" class="choix-lien audit-modifier" id="audit-modifier-theme">Revoir mes réponses</button>
+      <button type="button" class="choix-lien" id="audit-voir-competences">Voir toutes les compétences de cette thématique</button>
       ${repartition(info.codes, teinte)}
       <dl class="audit-bilan-chiffres">
         <div class="audit-bilan-chiffre"><dt>Compétences</dt><dd>${info.codes.length}</dd></div>
@@ -5681,24 +5123,16 @@
         <div class="audit-bilan-chiffre"><dt>Maîtrisées</dt><dd>${maitrisees}</dd></div>
         ${info.passees.length ? `<div class="audit-bilan-chiffre"><dt>Passées</dt><dd>${info.passees.length}</dd></div>` : ''}
       </dl>
-      ${aTravailler.length
-        ? `<section class="audit-bilan-section">
-            <p class="audit-bilan-label">À travailler</p>
-            ${listeCompetences(aTravailler)}
-          </section>`
-        : `<p class="audit-bilan-aide">${info.evaluees.length
-            ? 'Rien à travailler ici : tu maîtrises toutes les compétences que tu as évaluées.'
-            : "Tu n'as encore évalué aucune compétence de cette thématique."}</p>`}
       ${info.passees.length
         ? `<section class="audit-bilan-section">
             <p class="audit-bilan-label">Passées</p>
-            <p class="audit-bilan-aide">Tu les as mises de côté. Elles comptent comme non maîtrisées dans le score tant que tu ne les as pas situées.</p>
+            <p class="audit-bilan-aide">Tu les as mises de côté. Elles ne comptent pas dans le taux de maîtrise et restent disponibles pour une prochaine évaluation.</p>
             ${listeCompetences(info.passees, { cle: 'evaluerPassee', libelle: 'Évaluer maintenant' })}
           </section>`
         : ''}
       ${sectionPrioritesTheme(theme.id)}
       </div>
-      <aside class="audit-bilan-suite">${dimensionBouclee
+      <aside class="audit-bilan-suite">${auditModulaireComplet() ? suiteSuiviHtml() : dimensionBouclee
         ? `<div class="audit-poursuivre">
             <p class="audit-poursuivre-titre">Dimension terminée</p>
             <div class="audit-suites"><button type="button" class="audit-suite-choix principal poursuivre-primaire" id="audit-voir-dimension" style="--h:${echapper(teinte)}">Voir mon résultat de dimension<small>${echapper(dimension.name)} · toutes ses thématiques sont complètes</small></button></div>
@@ -5726,175 +5160,24 @@
     // rien sur une thématique complète.
     document.getElementById('audit-modifier-theme').addEventListener('click',
       () => evaluerTheme(dimension.id, theme.id, suite, { depart: 0 }));
+    document.getElementById('audit-voir-competences').addEventListener('click',
+      () => ouvrirTheme(theme.id, dimension.id, {detail:true}));
     const voirDimension = document.getElementById('audit-voir-dimension');
     if (voirDimension) voirDimension.addEventListener('click', () => ouvrirResultatDimension(dimension.id, suite));
-    brancherPrioritesTheme(theme.id);
+    elPanneau.classList.add("priorites-preview");
+    brancherPrioritesTheme(theme.id, {dimensionId, themeId, suite});
     brancherPoursuivre(dimension);
 
     afficherPanneau();
     document.body.dataset.panneau = 'resultat-theme';
   }
 
-  // --- Consolidation des priorités par dimension --------------------------------
-  // La sélection de cet écran vit à part du modèle : elle n'est écrite qu'au clic sur
-  // « Valider mes priorités ». Cocher et décocher en réfléchissant ne doit pas faire
-  // bouger Mon mois à chaque geste.
-  let consolidation = null;
-
-  // Candidates d'une dimension : les priorités déjà cochées dans ses thématiques,
-  // complétées, s'il en manque, par ses compétences les plus faibles. Tout reste
-  // groupé par thématique, y compris le complément.
-  function candidatesPrioritesDimension(dimensionId) {
-    const dimension = dimensionParId(dimensionId);
-    if (!dimension) return { groupes: [], proposees: [], codes: [] };
-    const themes = themesDeDimension(dimension);
-    const cochees = themes.flatMap((theme) => prioritesDuTheme(theme.id));
-
-    const proposees = [];
-    if (cochees.length < PRIORITES_MAX) {
-      const faibles = themes
-        .flatMap((theme) => candidatesPrioritesTheme(theme.id))
-        .filter((code) => !cochees.includes(code))
-        .sort((a, b) => brouillon.levels[a] - brouillon.levels[b]
-          || ((competenceParCode(a)?.order ?? 0) - (competenceParCode(b)?.order ?? 0)));
-      proposees.push(...faibles.slice(0, PRIORITES_MAX - cochees.length));
-    }
-
-    const retenus = new Set([...cochees, ...proposees]);
-    const groupes = themes
-      .map((theme) => ({
-        theme,
-        codes: codesDeTheme(theme.id)
-          .filter((code) => retenus.has(code))
-          .sort((a, b) => brouillon.levels[a] - brouillon.levels[b]
-            || ((competenceParCode(a)?.order ?? 0) - (competenceParCode(b)?.order ?? 0))),
-      }))
-      .filter((groupe) => groupe.codes.length > 0);
-
-    return { groupes, proposees, codes: groupes.flatMap((groupe) => groupe.codes) };
+  // Dimension reviews consult the same global selection, without a second ballot.
+  function sectionPrioritesDimension() {
+    return `<section id="priorites-dimension"><p class="audit-bilan-label">Mes priorités</p><p class="audit-bilan-aide">Tes priorités rassemblent les compétences de toutes les thématiques. Tu peux les consulter et ajuster ton choix à tout moment.</p><button type="button" data-ouvrir-priorites>Mes priorités · ${brouillon.current.length}/${MAX_MAINTENANT}</button></section>`;
   }
-
-  // Sélection de départ : ce qui a déjà été consolidé, sinon les candidates elles-mêmes
-  // quand il n'y en a pas plus de trois — cocher trois cases pour confirmer trois
-  // propositions n'apporte rien. Au-delà, le choix appartient au membre.
-  function selectionInitialeDimension(dimensionId, codes) {
-    const dejaRetenues = prioritesDeLaDimension(dimensionId);
-    if (dejaRetenues) return dejaRetenues.filter((code) => codes.includes(code));
-    return codes.length <= PRIORITES_MAX ? [...codes] : [];
-  }
-
-  function sectionPrioritesDimension(dimensionId) {
-    const dimension = dimensionParId(dimensionId);
-    if (!dimension) return '';
-    const { groupes, proposees, codes } = candidatesPrioritesDimension(dimensionId);
-    if (!consolidation || consolidation.dimensionId !== dimensionId) {
-      consolidation = { dimensionId, codes: selectionInitialeDimension(dimensionId, codes) };
-    }
-    const retenues = consolidation.codes;
-
-    let corps;
-    if (prioritesRepliees.has(`dim:${dimensionId}`)) {
-      corps = `<p class="prio-repliee">Tu choisiras plus tard. Tes priorités de thématique t'attendent ici.</p>
-        <div class="prio-actions">
-          <button type="button" class="choix-lien" data-priorites-deplier="dim:${echapper(dimensionId)}">Choisir maintenant</button>
-        </div>`;
-    } else if (codes.length === 0) {
-      corps = `<p class="audit-bilan-aide">Rien à prioriser dans cette dimension : tout ce que tu as situé, tu le maîtrises.</p>`;
-    } else {
-      corps = `<p class="audit-bilan-aide">Voici ce que tu as coché thématique par thématique${proposees.length ? ', complété par tes compétences les plus faibles' : ''}. Retiens-en trois pour cette dimension. Les autres passent en « pour plus tard ».</p>
-        <div class="prio-liste">
-          ${groupes.map((groupe) => `<p class="prio-groupe">${lierLexique(typoFr(echapper(groupe.theme.name)))}</p>
-            ${groupe.codes.map((code) => ligneChoixPriorite(code, {
-              cle: 'priorite-dimension',
-              retenue: retenues.includes(code),
-              proposee: proposees.includes(code),
-            })).join('')}`).join('')}
-        </div>
-        <p class="prio-alerte" id="priorites-dimension-alerte" role="status"></p>
-        <div class="prio-actions">
-          <button type="button" class="prio-valider" id="priorites-dimension-valider">Valider mes priorités</button>
-          <button type="button" class="choix-lien" data-priorites-replier="dim:${echapper(dimensionId)}">Je choisirai plus tard</button>
-        </div>`;
-    }
-
-    return `<section class="audit-bilan-section prio-section" id="priorites-dimension" data-dimension-priorites="${echapper(dimensionId)}">
-      <p class="audit-bilan-label">Tes 3 priorités pour cette dimension</p>
-      <div class="prio-tete">
-        <p class="prio-compteur" id="priorites-dimension-compteur" role="status">${retenues.length} / ${PRIORITES_MAX} retenue${retenues.length > 1 ? 's' : ''}</p>
-      </div>
-      ${corps}
-    </section>`;
-  }
-
-  function rafraichirSectionPrioritesDimension(dimensionId) {
-    const section = document.getElementById('priorites-dimension');
-    if (!section) return;
-    section.outerHTML = sectionPrioritesDimension(dimensionId);
-    brancherPrioritesDimension(dimensionId);
-  }
-
-  // Écrit la consolidation dans le modèle. Les candidates non retenues sortent du
-  // classement : elles restent « pour plus tard », où la dérivation les remet, mais
-  // elles ne pèsent plus sur l'ordre du mois.
-  function validerPrioritesDimension(dimensionId) {
-    const { codes } = candidatesPrioritesDimension(dimensionId);
-    const retenues = consolidation && consolidation.dimensionId === dimensionId ? consolidation.codes : [];
-    const p = etatPriorites();
-    p.dimensions[dimensionId] = [...retenues];
-    const ecartees = codes.filter((code) => !retenues.includes(code));
-    p.classement = p.classement.filter((code) => !ecartees.includes(code));
-    brouillon.later = [...new Set([...brouillon.later, ...ecartees])];
-    memoriserPriorites();
-  }
-
-  function brancherPrioritesDimension(dimensionId) {
-    const section = document.getElementById('priorites-dimension');
-    if (!section) return;
-    protegerMotsLexique(section);
-    const compteur = document.getElementById('priorites-dimension-compteur');
-    const alerte = document.getElementById('priorites-dimension-alerte');
-
-    section.querySelectorAll('[data-priorite-dimension]').forEach((case_) => {
-      case_.addEventListener('change', () => {
-        const code = case_.dataset.prioriteDimension;
-        if (case_.checked && consolidation.codes.length >= PRIORITES_MAX) {
-          case_.checked = false;
-          if (alerte) alerte.textContent = 'Trois priorités au maximum pour cette dimension. Décoche-en une pour en retenir une autre.';
-          return;
-        }
-        if (alerte) alerte.textContent = '';
-        consolidation.codes = case_.checked
-          ? [...consolidation.codes, code]
-          : consolidation.codes.filter((item) => item !== code);
-        const total = consolidation.codes.length;
-        if (compteur) compteur.textContent = `${total} / ${PRIORITES_MAX} retenue${total > 1 ? 's' : ''}`;
-        const ligne = section.querySelector(`[data-ligne-priorite="${CSS.escape(code)}"]`);
-        if (ligne) ligne.classList.toggle('retenue', case_.checked);
-      });
-    });
-
-    section.querySelectorAll('[data-priorites-replier]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        prioritesRepliees.add(bouton.dataset.prioritesReplier);
-        rafraichirSectionPrioritesDimension(dimensionId);
-      });
-    });
-    section.querySelectorAll('[data-priorites-deplier]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        prioritesRepliees.delete(bouton.dataset.prioritesDeplier);
-        rafraichirSectionPrioritesDimension(dimensionId);
-      });
-    });
-
-    const valider = document.getElementById('priorites-dimension-valider');
-    if (valider) valider.addEventListener('click', async () => {
-      valider.disabled = true;
-      validerPrioritesDimension(dimensionId);
-      clearTimeout(minuteurPriorites);
-      minuteurPriorites = null;
-      await enregistrer();
-      ouvrirRecapDimension(dimensionId);
-    });
+  function brancherPrioritesDimension(dimensionId, suite) {
+    PrioritesUI.bind(document.getElementById('priorites-dimension'), {label:'Bilan de la dimension',run:()=>ouvrirResultatDimension(dimensionId,suite)});
   }
 
   // --- Dépliage des thématiques sur le résultat de dimension ---------------------
@@ -5948,7 +5231,7 @@
     }
     // De la moins à la plus maîtrisée : ce qu'on vient chercher en fin de dimension,
     // c'est par où continuer, pas un palmarès.
-    const classement = info.themes.slice().sort((a, b) => a.score - b.score
+    const classement = info.themes.slice().sort((a, b) => (a.score ?? Infinity) - (b.score ?? Infinity)
       || (a.theme.order ?? 0) - (b.theme.order ?? 0));
 
     elPanneauTete.innerHTML = `
@@ -5960,7 +5243,7 @@
       <div class="audit-bilan-colonne">
       <div class="audit-bilan-tete">
         <h3 class="audit-bilan-nom">${echapper(dimension.name)}</h3>
-        <p class="audit-bilan-score">${pctHtml(info.score)} de maîtrise</p>
+        <p class="audit-bilan-score">${maitriseHtml(info.score, 'de maîtrise')}</p>
       </div>
       ${repartition(info.codes, teinte)}
       <section class="audit-bilan-section">
@@ -5977,7 +5260,7 @@
                 <span class="audit-classement-nom">${echapper(item.theme.name)}</span>
                 <span>${pctHtml(item.score)}</span>
                 <span class="audit-chevron" aria-hidden="true">▾</span>
-                <span class="choix-jauge" aria-hidden="true"><i style="width:${item.score}%"></i></span>
+                <span class="choix-jauge" aria-hidden="true"><i style="width:${item.score ?? 0}%"></i></span>
               </button>
               ${detailThemeHtml(item)}
             </article>`;
@@ -6022,7 +5305,7 @@
         ouvrirCompetence(bouton.dataset.modifier, dimension.id);
       });
     });
-    brancherPrioritesDimension(dimension.id);
+    brancherPrioritesDimension(dimension.id, suite);
     brancherPoursuivre(dimension);
 
     afficherPanneau();
@@ -6040,7 +5323,7 @@
     return {
       total,
       evaluees: evaluees.length,
-      pct: evaluees.length ? Math.round((maitrisees / evaluees.length) * 100) : 0,
+      pct: scoreCodes(etat.referentiel.competencies.map(c => c.id)).percent,
     };
   }
 
@@ -6052,203 +5335,9 @@
     return `${dimension ? dimension.name : ''}${dimension && theme ? ' › ' : ''}${theme ? theme.name : ''}`;
   }
 
-  // Le glisser-déposer s'ajoute aux flèches, il ne les remplace pas : sur un téléphone
-  // il n'existe pas, et au clavier il n'a jamais existé.
-  function ligneClassement(code, index, total) {
-    const competence = competenceParCode(code);
-    if (!competence) return '';
-    const ceMois = index < MAX_MAINTENANT;
-    const glissable = !surMobile();
-    return `<li class="rang${ceMois ? ' rang-mois' : ''}" data-rang="${echapper(code)}"${glissable ? ' draggable="true"' : ''}>
-      <span class="rang-numero" aria-hidden="true">${index + 1}</span>
-      <span class="rang-corps">
-        <span class="rang-nom">${lierLexique(typoFr(echapper(competence.name)))}</span>
-        <span class="prio-meta">
-          ${pastilleNiveau(code)}
-          <span class="prio-origine">${echapper(origineDe(code))}</span>
-          ${ceMois ? '<span class="rang-marque">ce mois-ci</span>' : ''}
-        </span>
-      </span>
-      <span class="rang-actions">
-        <button type="button" class="rang-fleche" data-monter="${echapper(code)}" ${index === 0 ? 'disabled' : ''}
-          aria-label="Monter ${echapper(competence.name)} d'un rang">↑</button>
-        <button type="button" class="rang-fleche" data-descendre="${echapper(code)}" ${index === total - 1 ? 'disabled' : ''}
-          aria-label="Descendre ${echapper(competence.name)} d'un rang">↓</button>
-        <button type="button" class="rang-retirer" data-retirer-rang="${echapper(code)}">Retirer</button>
-      </span>
-      ${glissable ? '<span class="rang-poignee" aria-hidden="true" title="Glisser pour réordonner">⠿</span>' : ''}
-    </li>`;
-  }
-
-  function listeClassementHtml() {
-    const classement = etatPriorites().classement;
-    if (classement.length === 0) {
-      return `<p class="audit-bilan-aide" id="recap-classement">Tu n'as encore retenu aucune priorité. Elles apparaîtront ici au fur et à mesure des dimensions que tu boucles.</p>`;
-    }
-    return `<ol class="rangs" id="recap-classement">${classement.map((code, index) => ligneClassement(code, index, classement.length)).join('')}</ol>`;
-  }
-
-  function deplacerRangDe(code, pas) {
-    const p = etatPriorites();
-    const index = p.classement.indexOf(code);
-    if (index < 0) return;
-    deplacerDansClassement(code, Math.max(0, Math.min(index + pas, p.classement.length - 1)));
-    memoriserPriorites();
-  }
-
-  let rangPorte = null;
-
-  function rafraichirClassement(focusSur = null) {
-    const liste = document.getElementById('recap-classement');
-    if (!liste) return;
-    liste.outerHTML = listeClassementHtml();
-    brancherClassement();
-    const cible = focusSur && document.querySelector(`[data-rang="${CSS.escape(focusSur.code)}"] [data-${focusSur.sens}]`);
-    if (cible && !cible.disabled) cible.focus();
-    const total = document.getElementById('recap-compte');
-    if (total) total.textContent = texteCompteClassement();
-  }
-
-  function texteCompteClassement() {
-    const n = etatPriorites().classement.length;
-    const mois = Math.min(n, MAX_MAINTENANT);
-    return `${n} priorité${n > 1 ? 's' : ''} retenue${n > 1 ? 's' : ''}, dont ${mois} pour ce mois-ci.`;
-  }
-
-  function brancherClassement() {
-    const liste = document.getElementById('recap-classement');
-    if (!liste) return;
-
-    liste.querySelectorAll('[data-monter]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        deplacerRangDe(bouton.dataset.monter, -1);
-        rafraichirClassement({ code: bouton.dataset.monter, sens: 'monter' });
-      });
-    });
-    liste.querySelectorAll('[data-descendre]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        deplacerRangDe(bouton.dataset.descendre, 1);
-        rafraichirClassement({ code: bouton.dataset.descendre, sens: 'descendre' });
-      });
-    });
-    liste.querySelectorAll('[data-retirer-rang]').forEach((bouton) => {
-      bouton.addEventListener('click', () => {
-        retirerDuClassement(bouton.dataset.retirerRang);
-        rafraichirClassement();
-      });
-    });
-
-    liste.querySelectorAll('.rang[draggable="true"]').forEach((ligne) => {
-      const code = ligne.dataset.rang;
-      ligne.addEventListener('dragstart', (evenement) => {
-        rangPorte = code;
-        ligne.classList.add('rang-porte');
-        if (evenement.dataTransfer) {
-          evenement.dataTransfer.effectAllowed = 'move';
-          evenement.dataTransfer.setData('text/plain', code);
-        }
-      });
-      ligne.addEventListener('dragend', () => { rangPorte = null; ligne.classList.remove('rang-porte'); });
-      ligne.addEventListener('dragover', (evenement) => {
-        if (!rangPorte || rangPorte === code) return;
-        evenement.preventDefault();
-        ligne.classList.add('rang-cible');
-      });
-      ligne.addEventListener('dragleave', () => ligne.classList.remove('rang-cible'));
-      ligne.addEventListener('drop', (evenement) => {
-        evenement.preventDefault();
-        ligne.classList.remove('rang-cible');
-        const porte = rangPorte;
-        rangPorte = null;
-        if (!porte || porte === code) return;
-        deplacerDansClassement(porte, etatPriorites().classement.indexOf(code));
-        memoriserPriorites();
-        rafraichirClassement();
-      });
-    });
-  }
-
-  // Dimension par laquelle rouvrir le récap : celle où le membre s'est arrêté, sinon la
-  // dernière qu'il a consolidée, sinon aucune — le récap s'ouvre alors en mode global.
-  function derniereDimensionEvaluee() {
-    const repere = brouillon.derniere && brouillon.derniere.dimensionId;
-    if (repere && dimensionParId(repere)) return repere;
-    const consolidees = etat.referentiel.dimensions.filter((dimension) => dimensionConsolidee(dimension.id));
-    return consolidees.length ? consolidees[consolidees.length - 1].id : null;
-  }
-
-  // `dimensionId` nul : mode global, ouvert depuis la synthèse ou depuis Mon mois quand
-  // aucune dimension n'a encore été bouclée.
   function ouvrirRecapDimension(dimensionId = null, suite = 'theme') {
-    const dimension = dimensionId ? dimensionParId(dimensionId) : null;
-    // En mode global, la suite se joue quand même dans une dimension : celle où le membre
-    // s'est arrêté. Recopier les libellés du bloc Poursuivre ici en ferait deux à tenir
-    // à jour. Le repli à un seul bouton ne sert qu'au classement vide, cas où « une AUTRE
-    // dimension » n'aurait de toute façon aucun sens.
-    const dimensionSuite = dimension || dimensionParId(derniereDimensionEvaluee());
-    const teinte = dimension ? (TEINTES_HEX[dimension.id] || '#c9a661') : '#c9a661';
-    preparerEcranAudit(teinte, { plein: true });
-    reinitialiserLexiqueRendu();
-    const global = scoreGlobalPartiel();
-
-    elPanneauTete.innerHTML = `
-      <p class="panneau-fil audit-fil">M'évaluer <span>›</span> <b>${dimension ? echapper(dimension.name) : 'Mon classement'}</b></p>
-      <h2 class="panneau-titre" id="panneau-titre">${dimension ? `Récap après ${echapper(dimension.name)}` : 'Ton classement'}</h2>
-      <p class="audit-sous-compteur" id="recap-compte" role="status">${texteCompteClassement()}</p>`;
-
-    const infoDim = dimension ? etatDimension(dimension) : null;
-
-    ecrireCorps(`<div class="audit-cadre"><div class="audit-bilan audit-bilan-large">
-      <div class="audit-bilan-colonne">
-      <div class="recap-scores">
-        ${infoDim ? `<div class="recap-score">
-          <p class="recap-score-label">${lierLexique(typoFr(echapper(dimension.name)))}</p>
-          <p class="audit-bilan-score">${pctHtml(infoDim.score)} de maîtrise</p>
-        </div>` : ''}
-        <div class="recap-score">
-          <p class="recap-score-label">Ton sphérier</p>
-          <p class="audit-bilan-score">${pctHtml(global.pct)} maîtrisées sur ${global.evaluees} compétence${global.evaluees > 1 ? 's' : ''} évaluée${global.evaluees > 1 ? 's' : ''} sur ${global.total}</p>
-        </div>
-      </div>
-      <section class="audit-bilan-section">
-        <p class="audit-bilan-label">Ton classement</p>
-        <p class="audit-bilan-aide">Les trois premières sont ce que tu travailles ce mois-ci. Monte, descends ou retire une ligne pour changer l'ordre.</p>
-        ${listeClassementHtml()}
-        <div class="prio-actions">
-          <button type="button" class="prio-valider" id="recap-enregistrer">Enregistrer mon classement</button>
-        </div>
-      </section>
-      </div>
-      <aside class="audit-bilan-suite">${dimensionSuite
-        ? blocPoursuivreHtml(dimensionSuite, suite)
-        : `<div class="audit-poursuivre">
-            <p class="audit-poursuivre-titre">Poursuivre</p>
-            <div class="audit-suites">
-              <button type="button" class="audit-suite-choix principal" data-recap-suite="dimension">Choisir une dimension<small>Les ${etat.referentiel.dimensions.length} dimensions du sphérier</small></button>
-            </div>
-          </div>`}</aside>
-    </div></div>`);
-    elPanneauCorps.scrollTop = 0;
-
-    brancherClassement();
-    const enregistrerClassement = document.getElementById('recap-enregistrer');
-    enregistrerClassement.addEventListener('click', async () => {
-      enregistrerClassement.disabled = true;
-      enregistrerClassement.textContent = 'Enregistrement…';
-      clearTimeout(minuteurPriorites);
-      minuteurPriorites = null;
-      await enregistrer();
-      enregistrerClassement.disabled = false;
-      enregistrerClassement.textContent = 'Enregistrer mon classement';
-    });
-
-    if (dimensionSuite) brancherPoursuivre(dimensionSuite);
-    else elPanneauCorps.querySelectorAll('[data-recap-suite]').forEach((bouton) => {
-      bouton.addEventListener('click', ouvrirChoixDimension);
-    });
-
-    afficherPanneau();
-    document.body.dataset.panneau = 'recap-dimension';
+    if (dimensionId) PrioritesUI.open({label:'Bilan de la dimension',run:()=>ouvrirResultatDimension(dimensionId,suite)});
+    else PrioritesUI.open();
   }
 
   let auditToutesThemes = false;
@@ -6256,7 +5345,7 @@
   function scoreThemeAudit(theme) {
     const competences = etat.referentiel.competencies.filter((c) => c.theme === theme.id);
     const somme = competences.reduce((total, competence) => total + (brouillon.levels[competence.id] ?? 0), 0);
-    const score = competences.length ? Math.round((somme / (competences.length * 3)) * 100) : 100;
+    const score = scoreCodes(competences.map(c => c.id)).percent;
     const decouverte = competences.filter((c) => (brouillon.levels[c.id] ?? 0) === 1).length;
     return { theme, competences, score, decouverte };
   }
@@ -6264,106 +5353,14 @@
   function themesClassesAudit() {
     return etat.referentiel.themes
       .map(scoreThemeAudit)
-      // Une thématique dont rien n'a été évalué a un score de 0 qui ne dit rien : la
+      // Une thématique dont rien n'a été évalué n'a pas de taux de maîtrise : la
       // faire remonter en tête des zones de progression ferait choisir des priorités
       // sur du vide, maintenant que la synthèse s'ouvre sur un audit partiel.
       .filter(({ competences }) => competences.some((competence) => estEvaluee(competence.id)))
       .sort((a, b) => a.score - b.score || b.decouverte - a.decouverte || (a.theme.order ?? 0) - (b.theme.order ?? 0));
   }
 
-  function basculerPrioriteAudit(code) {
-    const index = brouillon.current.indexOf(code);
-    if (index >= 0) brouillon.current.splice(index, 1);
-    else if (brouillon.current.length < MAX_MAINTENANT) {
-      brouillon.current.push(code);
-      brouillon.later = brouillon.later.filter((item) => item !== code);
-    }
-    appliquerChangement(() => {});
-    ouvrirSelectionAudit();
-  }
-
-  function ouvrirSelectionAudit() {
-    configurerPleinEcran(false);
-    situer = null;
-    competenceAffichee = null;
-    themeAffiche = null;
-    elPanneau.style.setProperty('--teinte-p', '#c9a661');
-    const classes = themesClassesAudit();
-    const affichees = auditToutesThemes ? classes : classes.slice(0, 5);
-
-    elPanneauTete.innerHTML = `
-      <p class="panneau-fil"><b>Fin de l'audit</b></p>
-      <h2 class="panneau-titre" id="panneau-titre">Sélectionne tes principales zones de progression</h2>`;
-
-    const zones = affichees.map(({ theme, competences, score }) => {
-      const dimension = etat.referentiel.dimensions.find((d) => d.name === theme.dimension);
-      const categorie = CATEGORIES.find((c) => c.id === dimension?.category);
-      // Niveau 1 ou 2 seulement : une priorité se choisit sur une compétence que le
-      // membre a située. Tant que la synthèse exigeait un audit complet, le niveau 0
-      // n'existait plus ici ; depuis qu'elle s'ouvre sur un audit partiel, il ferait
-      // retenir comme priorité une compétence jamais regardée.
-      const aTravailler = competences
-        .filter((competence) => {
-          const niveau = brouillon.levels[competence.id] ?? 0;
-          return niveau > 0 && niveau < NIVEAU_ACQUIS;
-        })
-        .sort((a, b) => (brouillon.levels[a.id] ?? 0) - (brouillon.levels[b.id] ?? 0) || (a.order ?? 0) - (b.order ?? 0));
-      return `<section class="audit-zone">
-        <div class="audit-zone-tete">
-          <p class="audit-zone-fil">${echapper(categorie?.name || '')} · ${echapper(theme.dimension)}</p>
-          <div class="audit-zone-ligne"><h3 class="audit-zone-nom">${echapper(theme.name)}</h3><span class="audit-zone-score">${pctHtml(score)}</span></div>
-        </div>
-        <div class="audit-zone-competences">
-          ${aTravailler.map((competence) => {
-            const niveau = brouillon.levels[competence.id] ?? 0;
-            const active = brouillon.current.includes(competence.id);
-            return `<button type="button" class="audit-competence${active ? ' active' : ''}" data-priorite="${echapper(competence.id)}" aria-pressed="${active}">
-              <span class="audit-competence-nom">${echapper(competence.name)}</span>
-              <span class="audit-competence-niveau">${active ? 'Sélectionnée' : echapper(etat.referentiel.scale[niveau])}</span>
-            </button>`;
-          }).join('')}
-        </div>
-      </section>`;
-    }).join('');
-
-    // Les choix déjà faits restent retirables ici, même quand la compétence vient
-    // d'une thématique qui n'est pas affichée parmi les cinq suggérées.
-    const choix = brouillon.current
-      .map((code) => etat.referentiel.competencies.find((competence) => competence.id === code))
-      .filter(Boolean);
-    const blocChoix = choix.length === 0 ? '' : `<div class="audit-choix">
-      <p class="syn-section-titre">Tes choix · ${choix.length}/3</p>
-      ${choix.map((competence) => `<div class="audit-choix-ligne"><span>${echapper(competence.name)}</span><button type="button" class="audit-choix-retirer" data-retirer="${echapper(competence.id)}">Retirer</button></div>`).join('')}
-    </div>`;
-
-    ecrireCorps(`
-      <p class="audit-resultat-intro">Voici les thématiques avec les scores les moins élevés. Sélectionne les trois compétences qui te semblent les plus prioritaires à adresser pour progresser en tant que coach. Un clic sur une compétence sélectionnée la retire.</p>
-      ${blocChoix}
-      <div class="audit-zones">${zones}</div>
-      <button type="button" class="audit-toutes" id="audit-toutes">${auditToutesThemes ? 'Revenir aux 5 thématiques suggérées' : 'Voir toutes les thématiques'}</button>
-      <div class="audit-selection-pied">
-        <p><b>${brouillon.current.length}</b> compétence${brouillon.current.length > 1 ? 's' : ''} choisie${brouillon.current.length > 1 ? 's' : ''} sur 3</p>
-        <button type="button" class="audit-suite" id="audit-suite" ${brouillon.current.length === 3 ? '' : 'disabled'}>Voir ma synthèse</button>
-      </div>`);
-    elPanneauCorps.scrollTop = 0;
-
-    elPanneauCorps.querySelectorAll('[data-priorite]').forEach((bouton) => {
-      bouton.addEventListener('click', () => basculerPrioriteAudit(bouton.dataset.priorite));
-    });
-    elPanneauCorps.querySelectorAll('[data-retirer]').forEach((bouton) => {
-      bouton.addEventListener('click', () => basculerPrioriteAudit(bouton.dataset.retirer));
-    });
-    document.getElementById('audit-toutes').addEventListener('click', () => {
-      auditToutesThemes = !auditToutesThemes;
-      ouvrirSelectionAudit();
-    });
-    document.getElementById('audit-suite').addEventListener('click', async () => {
-      const ok = await enregistrer();
-      if (ok) ouvrirResultatAudit(true);
-    });
-    afficherPanneau();
-    document.body.dataset.panneau = 'selection-audit';
-  }
+  function ouvrirSelectionAudit() { PrioritesUI.open(); }
 
   function ouvrirResultatAudit(prioritesChoisies = true) {
     synScope = null;
@@ -6388,35 +5385,21 @@
     // voir quoi que ce soit était précisément ce qui donnait envie d'abandonner.
     const complets = themesComplets().length;
     const totalThemes = etat.referentiel.themes.length;
-    const aAmeliorer = etat.referentiel.competencies
-      .filter((competence) => {
-        const niveau = brouillon.levels[competence.id] ?? 0;
-        return niveau > 0 && niveau < NIVEAU_ACQUIS;
-      }).length;
-    // Le choix des trois priorités demande de quoi choisir : sous cinq compétences à
-    // améliorer, le tri n'en est pas un.
-    const prioritesPossibles = aAmeliorer >= 5;
-    // Dès qu'un classement existe, il fait foi : la synthèse ne propose plus sa propre
-    // sélection, elle renvoie vers l'écran qui porte l'ordre.
-    const aClassement = etatPriorites().classement.length > 0;
 
     ecrireCorps(`<section class="carte-resultat">
+      ${auditModulaireComplet() ? suiteSuiviHtml() : ''}
       ${auditModulaireComplet()
-        ? `<p class="carte-resultat-complet">Audit complet <span>·</span> ${scoreGlobalPartiel().pct} % de maîtrise</p>`
+        ? `<p class="carte-resultat-complet">Audit complet <span>·</span> ${maitriseTexte(scoreGlobalPartiel().pct)}</p>`
         : ''}
-      <p class="carte-resultat-intro">Voici la carte de ta pratique. Les pourcentages portent sur ce que tu as déjà évalué, et chaque territoire dit sur combien de ses thématiques il repose.${
+      <p class="carte-resultat-intro">Voici la carte de ta pratique. Les pourcentages portent sur ce que tu as déjà évalué, et chaque territoire indique combien de compétences ont été évaluées.${
         complets < totalThemes
-          ? ` ${complets} thématique${complets > 1 ? 's' : ''} sur ${totalThemes} évaluée${complets > 1 ? 's' : ''} : le reste s'ajoutera au fur et à mesure.`
+          ? ` ${complets} thématique${complets > 1 ? 's' : ''} sur ${totalThemes} parcourue${complets > 1 ? 's' : ''} : le reste s'ajoutera au fur et à mesure.`
           : ''}</p>
       <div class="ciel-piste">${categories}</div>
       <div class="niveaux-accueil">${contenuNiveauxAccueil(true)}</div>
       <div class="carte-resultat-actions">
-        ${aClassement
-          ? '<button type="button" class="carte-resultat-cta" id="resultat-classement">Voir mon classement</button>'
-          : (prioritesChoisies || !prioritesPossibles
-            ? '<button type="button" class="carte-resultat-cta" id="resultat-retour-carte">Revenir à mon sphérier</button>'
-            : '<button type="button" class="carte-resultat-cta" id="resultat-priorites">Choisir mes trois priorités</button>')}
-        ${aClassement ? '<button type="button" class="carte-resultat-secondaire" id="resultat-retour-carte">Revenir à mon sphérier</button>' : ''}
+        <button type="button" class="carte-resultat-cta" id="resultat-classement">Mes priorités</button>
+        <button type="button" class="carte-resultat-secondaire" id="resultat-retour-carte">Revenir à mon sphérier</button>
         <button type="button" class="carte-resultat-secondaire" id="resultat-lineaire">Ouvrir la vue d’ensemble linéaire</button>
         ${prioritesChoisies ? '<button type="button" class="carte-resultat-secondaire" data-audit-rdv>Réserver un échange</button>' : ''}
       </div>
@@ -6443,13 +5426,13 @@
         ouvrirSynthese(true);
       });
     });
-    const priorites = document.getElementById('resultat-priorites');
-    if (priorites) priorites.addEventListener('click', ouvrirSelectionAudit);
     const voirClassement = document.getElementById('resultat-classement');
     if (voirClassement) voirClassement.addEventListener('click', () => ouvrirRecapDimension(null));
     const retourCarte = document.getElementById('resultat-retour-carte');
     if (retourCarte) retourCarte.addEventListener('click', () => { fermerPanneau(); allerAuCiel(); });
     document.getElementById('resultat-lineaire').addEventListener('click', () => ouvrirSynthese(true));
+    brancherPoursuivre(null);
+    elPanneauCorps.querySelector('.audit-vers-suivi [data-suite="synthese"]')?.remove();
     elPanneauCorps.querySelectorAll('[data-audit-rdv]').forEach((bouton) => bouton.addEventListener('click', ouvrirReservation));
     afficherPanneau();
     document.body.dataset.panneau = 'resultat-audit';
@@ -6512,6 +5495,7 @@
   // Pourcentage mis en avant, coloré par seuil : vert à partir de 80 %, orange entre
   // 50 et 80 %, rouge en dessous de 50 %.
   function pctHtml(pct) {
+    if (pct === null) return '<span class="score-non-evalue">Non évalué</span>';
     const classe = pct >= 80 ? 'haut' : (pct >= 50 ? 'moyen' : 'bas');
     return `<b class="syn-pct ${classe}">${pct} %</b>`;
   }
@@ -6531,7 +5515,7 @@
       pastilleDifficulte(c),
       marqueNote(c.id),
       brouillon.current.includes(c.id) ? '<span class="comp-marque comp-marque-maintenant">Ce mois</span>' : '',
-      brouillon.later.includes(c.id) ? '<span class="comp-marque comp-marque-plus-tard">Plus tard</span>' : '',
+      brouillon.later.includes(c.id) ? '<span class="comp-marque comp-marque-plus-tard">Backlog</span>' : '',
     ].filter(Boolean).join('');
     return `<button type="button" class="syn-comp" data-aller="${echapper(c.id)}">
       ${etiquette}
@@ -6590,7 +5574,10 @@
       ${blocRendezVous('audit-rdv-bas')}`;
   }
 
+  let synRecherche = '';
+  let synTri = 'referentiel';
   function ouvrirSynthese(finalAudit = null) {
+    retourDashboard = false; retourApresFiche = null;
     if (typeof finalAudit === 'boolean') synModeFinal = finalAudit;
     configurerPleinEcran(true);
     competenceAffichee = null;
@@ -6598,7 +5585,7 @@
     situer = null;
     elPanneau.style.setProperty('--teinte-p', '#c9a661');
 
-    const retenues = etat.referentiel.competencies.filter(synGardeScope);
+    const retenues = etat.referentiel.competencies.filter(synGardeScope).filter(c => normaliserRecherche(c.name + ' ' + origineDe(c.id)).includes(normaliserRecherche(synRecherche)));
     // Le parcours doit suivre l'ordre du TABLEAU, pas celui de la liste plate renvoyée
     // par Notion — qui trie par code et donne donc AUT avant MOI. Un membre qui lit ses
     // trous de haut en bas puis clique « M'évaluer sur ces N compétences » attend de
@@ -6616,13 +5603,13 @@
       const comps = etat.referentiel.competencies.filter((c) => c.difficulty === d.nom);
       const evaluees = comps.filter((c) => (brouillon.levels[c.id] ?? 0) > 0).length;
       const maitrisees = comps.filter((c) => (brouillon.levels[c.id] ?? 0) >= NIVEAU_ACQUIS).length;
-      const pct = comps.length ? Math.round((maitrisees / comps.length) * 100) : 0;
+      const pct = scoreCodes(comps.map(c => c.id)).percent;
       return `<button type="button" class="syn-maitrise-item" data-scope-difficulte="${echapper(d.nom)}" style="--dc:${echapper(d.couleur)}">
         <div class="syn-maitrise-tete">
           <span class="syn-maitrise-nom">${echapper(d.nom)}</span>
-          <span class="syn-maitrise-score">${pctHtml(pct)} maîtrisées</span>
+          <span class="syn-maitrise-score">${maitriseHtml(pct)}</span>
         </div>
-        <div class="syn-maitrise-barre" role="progressbar" aria-label="${echapper(d.nom)} maîtrisé à ${pct} %" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <div class="syn-maitrise-barre" role="progressbar" aria-label="${echapper(d.nom)} ${maitriseTexte(pct)}" aria-valuemin="0" aria-valuemax="100" ${pct === null ? 'aria-valuetext="Non évalué"' : `aria-valuenow="${pct}"`}><i style="width:${pct ?? 0}%"></i></div>
         <p class="syn-maitrise-detail">${evaluees}/${comps.length} évaluées</p>
       </button>`;
     }).join('');
@@ -6641,9 +5628,9 @@
       return `<button type="button" class="syn-categorie-item" data-scope-categorie="${echapper(categorie.id)}" style="--cc:${echapper(categorie.couleur || '#c9a661')}">
         <div class="syn-categorie-ligne">
           <span class="syn-categorie-nom">${echapper(categorie.name)}</span>
-          <span class="syn-categorie-score">${pctHtml(progression.pourcentage)} maîtrisées · ${evaluees}/${codes.length} évaluées</span>
+          <span class="syn-categorie-score">${maitriseHtml(progression.pourcentage)} · ${evaluees}/${codes.length} évaluées</span>
         </div>
-        <div class="syn-categorie-barre" role="progressbar" aria-label="${echapper(categorie.name)} maîtrisé à ${progression.pourcentage} %" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progression.pourcentage}"><i style="width:${progression.pourcentage}%"></i></div>
+        <div class="syn-categorie-barre" role="progressbar" aria-label="${echapper(categorie.name)} ${maitriseTexte(progression.pourcentage)}" aria-valuemin="0" aria-valuemax="100" ${progression.pourcentage === null ? 'aria-valuetext="Non évalué"' : `aria-valuenow="${progression.pourcentage}"`}><i style="width:${progression.pourcentage ?? 0}%"></i></div>
       </button>`;
     }).join('');
 
@@ -6664,7 +5651,7 @@
     // plus faible au plus fort, puis par thématique la moins maîtrisée. Le regroupement
     // par dimension disparaît, l'étiquette de chaque carte le remplace.
     const themeDe = (c) => etat.referentiel.themes.find((t) => t.id === c.theme);
-    const corpsZoom = () => [1, 2, 3].map((n) => {
+    const corpsZoom = () => [0, 1, 2, 3].map((n) => {
       const comps = ordreDeLecture(retenues.filter((c) => (brouillon.levels[c.id] ?? 0) === n))
         .sort((a, b) => {
           const ta = themeDe(a); const tb = themeDe(b);
@@ -6672,12 +5659,21 @@
         });
       if (comps.length === 0) return '';
       return `<section class="syn-niveau">
-        <p class="syn-section-titre">${echapper(etat.referentiel.scale[n] || '')} · ${comps.length}</p>
+        <p class="syn-section-titre">${echapper(etat.referentiel.scale[n] || 'Non évalué')} · ${comps.length}</p>
         ${comps.map((c) => ligneCompetence(c, { contexte: true })).join('')}
       </section>`;
     }).join('');
 
-    const corps = synScope ? corpsZoom() : etat.referentiel.dimensions.map((d) => {
+    const listeTriee = () => ordreDeLecture(retenues).sort((a, b) => {
+      if (synTri === 'priorites') {
+        const ordre = [...brouillon.current, ...brouillon.later];
+        const rang = c => ordre.includes(c.id) ? ordre.indexOf(c.id) : 999;
+        return rang(a) - rang(b);
+      }
+      if (synTri === 'travail') return ((brouillon.levels[a.id] || 4) - (brouillon.levels[b.id] || 4));
+      return 0;
+    }).map(c => ligneCompetence(c, { contexte: true })).join('');
+    const corps = (synRecherche || synTri !== 'referentiel') ? listeTriee() : synScope ? corpsZoom() : etat.referentiel.dimensions.map((d) => {
       const teinte = TEINTES_HEX[d.id];
       const themes = etat.referentiel.themes
         .filter((t) => t.dimension === d.name)
@@ -6700,7 +5696,7 @@
         return `<div class="syn-theme${synDeplies.has(cle) ? ' syn-ouvert' : ''}" data-cle="${cle}">
           <button type="button" class="syn-ligne" data-plier="${cle}">
             <span class="syn-nom">${echapper(t.name)}</span>
-            <span class="syn-compte">${pctHtml(progression.pourcentage)} maîtrisées · ${situees}/${codes.length} évaluées</span>
+            <span class="syn-compte">${maitriseHtml(progression.pourcentage)} · ${situees}/${codes.length} évaluées</span>
             <span class="syn-chev">▾</span>
             ${repartition(codes, teinte)}
           </button>
@@ -6716,7 +5712,7 @@
       return `<section class="syn-dim${synDeplies.has(cleD) ? ' syn-ouvert' : ''}" data-cle="${cleD}" style="--h:${teinte}">
         <button type="button" class="syn-ligne" data-plier="${cleD}">
           <span class="syn-nom">${echapper(d.name)}</span>
-          <span class="syn-compte">${pctHtml(progressionDim.pourcentage)} maîtrisées · ${situeesDim}/${codesDim.length} évaluées</span>
+          <span class="syn-compte">${maitriseHtml(progressionDim.pourcentage)} · ${situeesDim}/${codesDim.length} évaluées</span>
           <span class="syn-chev">▾</span>
           ${repartition(codesDim, teinte)}
         </button>
@@ -6736,7 +5732,8 @@
 
     const titreDimensions = synScope ? '' : '<p class="syn-section-titre">Progression par dimension</p>';
 
-    ecrireCorps(rdvHaut
+    const outils = `<div class="syn-outils"><label>Rechercher une compétence<input type="search" id="syn-recherche" value="${echapper(synRecherche)}" placeholder="Un mot, une thématique…"></label><label>Trier les compétences<select id="syn-tri"><option value="referentiel">Ordre du référentiel</option><option value="priorites">Mes priorités d’abord</option><option value="travail">Compétences à travailler</option></select></label></div>`;
+    ecrireCorps(`<button type="button" class="choix-lien" id="syn-priorites">Mes priorités · ${brouillon.current.length}/${MAX_MAINTENANT}</button>` + outils + rdvHaut
       + enteteVue
       + actionSituer
       + titreDimensions
@@ -6744,7 +5741,17 @@
       + finAudit);
     elPanneauCorps.scrollTop = 0;
 
+    document.getElementById('syn-priorites').onclick = () => PrioritesUI.open();
+    const recherche = document.getElementById('syn-recherche');
+    recherche.addEventListener('input', () => {
+      const curseur = recherche.selectionStart; synRecherche = recherche.value; ouvrirSynthese();
+      const champ = document.getElementById('syn-recherche'); champ.focus({ preventScroll: true });
+      try { champ.setSelectionRange(curseur, curseur); } catch {}
+    });
+    const tri = document.getElementById('syn-tri'); tri.value = synTri;
+    tri.onchange = () => { synTri = tri.value; ouvrirSynthese(); document.getElementById('syn-tri').focus({ preventScroll: true }); };
     elPanneauCorps.querySelectorAll('[data-plier]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', String(synDeplies.has(btn.dataset.plier)));
       btn.addEventListener('click', () => {
         const cle = btn.dataset.plier;
         // Bascule en place : redessiner tout le panneau remettait le défilement en haut
@@ -6757,7 +5764,7 @@
       });
     });
     elPanneauCorps.querySelectorAll('[data-aller]').forEach((btn) => {
-      btn.addEventListener('click', () => allerVersCompetence(btn.dataset.aller));
+      btn.addEventListener('click', () => { const c = competenceParCode(btn.dataset.aller); retourApresFiche = { libelle: 'Ma synthèse', synthese: true, scroll: elPanneauCorps.scrollTop }; ouvrirCompetence(c.id, dimensionDe(c).id); });
     });
     elPanneauCorps.querySelectorAll('[data-scope-categorie]').forEach((bouton) => {
       bouton.addEventListener('click', () => {
@@ -6851,7 +5858,7 @@
 
 
   function brancherPanneau(competence) {
-    elPanneauCorps.querySelectorAll('.marche[data-niveau]').forEach((btn) => {
+    elPanneau.querySelectorAll('.marche[data-niveau]').forEach((btn) => {
       btn.addEventListener('click', () => {
         definirNiveau(competence.id, Number(btn.dataset.niveau));
         rafraichirPanneau(competence.id);
@@ -6859,22 +5866,12 @@
     });
 
     const btnMaintenant = document.getElementById('btn-maintenant');
-    if (btnMaintenant) btnMaintenant.addEventListener('click', () => {
-      const dejaCible = brouillon.current.includes(competence.id);
-      if (!dejaCible && brouillon.current.length >= MAX_MAINTENANT) {
-        proposerRemplacement(competence);
-        return;
-      }
-      basculerMaintenant(competence.id);
-      rafraichirPanneau(competence.id);
-    });
-
+    if (btnMaintenant) btnMaintenant.onclick = () => PrioritesUI.enter(brouillon.current.includes(competence.id) ? 'remove' : 'add', competence.id);
     const btnPlusTard = document.getElementById('btn-plus-tard');
-    if (btnPlusTard) btnPlusTard.addEventListener('click', () => {
-      basculerPlusTard(competence.id);
-      rafraichirPanneau(competence.id);
-    });
+    if (btnPlusTard) btnPlusTard.onclick = () => PrioritesUI.enter(brouillon.later.includes(competence.id) ? 'remove' : 'later', competence.id);
+    document.getElementById('fiche-priorites')?.addEventListener('click', () => PrioritesUI.open());
   }
+
 
   // Redessine le panneau sur place, en gardant la position de lecture : le membre ne
   // doit pas être renvoyé en haut à chaque clic sur une marche.
@@ -6900,6 +5897,7 @@
     elPanneau.style.setProperty('--teinte-p', teinte);
     // Un retour vers un écran d'audit prime sur le retour vers la thématique : c'est de
     // là que le membre vient, et c'est son score qu'il attend au retour.
+    if (retourDashboard) retourApresFiche = { libelle: 'Mon suivi', dashboard: true };
     const retourAudit = retourApresFiche;
     const retour = !retourAudit && themeAffiche && themeAffiche.id === competence.theme;
     elPanneauTete.innerHTML = `
@@ -6928,7 +5926,10 @@
       retourApresFiche = null;
       // L'écran est redessiné de bout en bout : le score, la barre et le dépliage
       // repartent des niveaux du brouillon, corrections comprises.
-      if (cible.themeId) ouvrirResultatTheme({ dimensionId: cible.dimensionId, themeId: cible.themeId, suite: cible.suite });
+      if (cible.priorites) { PrioritesUI.resume(); }
+      else if (cible.dashboard) { retourDashboard = false; afficherDashboard(); }
+      else if (cible.synthese) { ouvrirSynthese(); elPanneauCorps.scrollTop = cible.scroll; }
+      else if (cible.themeId) ouvrirResultatTheme({ dimensionId: cible.dimensionId, themeId: cible.themeId, suite: cible.suite });
       else ouvrirResultatDimension(cible.dimensionId, cible.suite);
     });
 
@@ -6940,6 +5941,7 @@
     competenceAffichee = null;
     themeAffiche = null;
     retourApresFiche = null;
+    retourDashboard = false;
     clearTimeout(minuteurConfirmation);
     minuteurConfirmation = null;
     situer = null;
@@ -7015,6 +6017,7 @@
   // porte déjà un `transform` et sert donc de repère aux positions absolues.
   let bulleLexique = null;
   let motLexiqueActif = null;
+  let retourFocusLexique = false;
 
   // `rendreFocus` : une fermeture au survol ne doit pas déplacer le focus, sinon la
   // souris promenée sur un énoncé déplacerait le curseur clavier à chaque mot.
@@ -7026,7 +6029,7 @@
     motLexiqueActif = null;
     // Le focus revient au mot cliqué s'il est encore à l'écran : le panneau peut
     // avoir été redessiné entre-temps par une navigation dans l'audit.
-    if (rendreFocus && mot && mot.isConnected && elVoile.classList.contains('visible')) mot.focus({ preventScroll: true });
+    if (rendreFocus && mot && mot.isConnected && elVoile.classList.contains('visible')) { retourFocusLexique = true; mot.focus({ preventScroll: true }); retourFocusLexique = false; }
   }
 
   // `focus` : à l'ouverture au survol, la bulle ne prend pas le focus. Au clic, si.
@@ -7216,8 +6219,6 @@
       zone.innerHTML = '';
       rendreConstellation(zone.dataset.constellation);
     });
-    const ouvertes = Object.values(etat.computed.themes).filter((t) => t.status === 'open').length;
-    elHeaderEtatTexte.textContent = `${ouvertes} thématique${ouvertes > 1 ? 's' : ''} à explorer`;
   }
 
   // ============================================================
@@ -7228,7 +6229,6 @@
   const elBtnEnregistrer = document.getElementById('btn-enregistrer');
   const elBandeau = document.getElementById('bandeau');
   const elLibelle = document.getElementById('barre-libelle');
-  const elDernierPoint = document.getElementById('dernier-point');
 
   // Les snapshots créés avant l'ajout de ce champ n'ont pas de libellé. Plutôt que de
   // les afficher « sans nom », on les nomme par leur date : l'historique reste lisible.
@@ -7237,13 +6237,6 @@
     if (snapshot.libelle) return snapshot.libelle;
     const d = new Date(snapshot.cree_le);
     return 'Point du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  function majDernierPoint() {
-    const nom = libelleSnapshot(etat.snapshot);
-    if (!nom) { elDernierPoint.hidden = true; return; }
-    elDernierPoint.textContent = `Dernier point enregistré : ${nom}`;
-    elDernierPoint.hidden = false;
   }
 
   // Vrai uniquement le temps du tout premier rendu de la barre après une reprise de
@@ -7261,6 +6254,12 @@
   }
 
   function majBarre() {
+    // Automatic answer saves use an inline status, without a second save button.
+    if (fileReponses && (fileReponses.busy() || snapshotEnAttente || estModifie())) {
+      elBarre.inert = true; elBarre.setAttribute('aria-hidden', 'true'); elBarre.classList.remove('visible'); return;
+    }
+    elBarre.inert = !estModifie();
+    elBarre.setAttribute('aria-hidden', String(!estModifie()));
     if (!estModifie()) { elBarre.classList.remove('visible'); return; }
     const c = changements();
     if (brouillonRestaure) {
@@ -7281,9 +6280,10 @@
       return;
     }
     const bouts = [];
+    if (c.pratique) bouts.push('tes notes de pratique');
     if (c.niveaux.length) bouts.push(`<b>${c.niveaux.length}</b> positionnement${c.niveaux.length > 1 ? 's' : ''}`);
     if (c.cibles) bouts.push('tes cibles du mois');
-    if (c.plusTard) bouts.push('ta liste « plus tard »');
+    if (c.plusTard) bouts.push('ton backlog de travail');
     if (c.priorites && bouts.length === 0) bouts.push('tes priorités');
     texteBarre(
       `Modifié : ${bouts.join(', ')}. Rien n'est encore enregistré.`,
@@ -7297,14 +6297,6 @@
     const total = etat.referentiel.competencies.length;
     const evaluees = etat.referentiel.competencies
       .filter((competence) => (brouillon.levels[competence.id] ?? 0) > 0).length;
-    const dimensions = etat.referentiel.dimensions.length;
-    const themes = etat.referentiel.themes.length;
-    // Les nombres se lisent dans le référentiel plutôt que dans une phrase figée :
-    // le contenu vit dans Notion et bouge sans déploiement.
-    elAuditMeta.textContent = `${dimensions} dimensions, ${themes} thématiques, ${total} compétences. `
-      + `Tu choisis par où commencer, thématique par thématique. `
-      + `Tes réponses sont enregistrées à la fin de chaque thématique : tu peux t'arrêter et reprendre quand tu veux.`;
-
     const commence = evaluees > 0 || (brouillon.passees || []).length > 0;
     const termine = etat.referentiel.competencies.every((competence) => !estAFaire(competence.id));
     elAuditTitre.textContent = commence ? 'Reprends ton audit' : 'Commence ton audit';
@@ -7337,6 +6329,7 @@
     // ses quatre secondes. Il se glisse donc sous l'en-tête du panneau, dont la hauteur
     // varie d'un écran à l'autre et se mesure ici.
     const panneauOuvert = !elVoile.hidden && document.body.dataset.panneau !== undefined;
+    (panneauOuvert ? document.getElementById('panneau-feedback') : document.body).appendChild(elBandeau);
     // `bottom: auto` explicite : la règle qui rapproche le bandeau de la barre de
     // sauvegarde pose un `bottom`, et le laisser avec un `top` étirerait la boîte.
     if (panneauOuvert) {
@@ -7365,13 +6358,21 @@
   // photographie ce qu'il envoie au moment où il part.
   let chaineEnregistrement = Promise.resolve();
 
-  function enregistrer(libelleAuto = null) {
-    const suite = chaineEnregistrement.catch(() => {}).then(() => enregistrerMaintenant(libelleAuto));
+  function enregistrer(libelleAuto = null, kind = 'autosave', options = {}) {
+    const suite = chaineEnregistrement.catch(() => {}).then(() => enregistrerMaintenant(libelleAuto, kind, options));
     chaineEnregistrement = suite.catch(() => {});
     return suite;
   }
 
-  async function enregistrerMaintenant(libelleAuto = null) {
+  async function enregistrerMaintenant(libelleAuto = null, kind = 'autosave', {silent = false, automatic = false, rebaseRemaining = 2} = {}) {
+    if (conflitSnapshot) { ouvrirConflit(); return false; }
+    // A response may have been lost after the database committed. Read first,
+    // including when the latest local answer equals the old baseline again.
+    if (snapshotEnAttente) {
+      try { await traiterConflitSnapshot(); }
+      catch { return false; }
+    }
+    if (automatic && !estModifie() && !passeesDivergent() && !snapshotEnAttente) return true;
     const repli = typeof libelleAuto === 'string' ? libelleAuto.trim() : '';
     const retires = elaguerCiblesFermees();
     elBtnEnregistrer.disabled = true;
@@ -7384,6 +6385,7 @@
     const memeListe = (a, b) => a.length === b.length && a.every((item, rang) => item === b[rang]);
     const envoyes = {
       levels: { ...brouillon.levels },
+      practice: SpherierCore.clone(brouillon.practice || {}),
       passees: [...(brouillon.passees || [])],
       derniere: JSON.stringify(brouillon.derniere || null),
       current: [...brouillon.current],
@@ -7392,15 +6394,27 @@
     };
 
     try {
-      const reponse = await fetch('/api/snapshot', {
+      const sameIntent = snapshotEnAttente && SpherierCore.equal(snapshotEnAttente.state, brouillon);
+      const saveId = sameIntent ? snapshotEnAttente.id : crypto.randomUUID();
+      if (!sameIntent) {
+        const previous = snapshotEnAttente
+          ? [{id:snapshotEnAttente.id,state:snapshotEnAttente.state}, ...(snapshotEnAttente.previous || [])] : [];
+        snapshotEnAttente = {id: saveId, state: SpherierCore.clone(brouillon), previous};
+      }
+      enregistrerBrouillon();
+      const reponse = await apiFetch('/api/snapshot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           uuid: CLIENT_ID,
+          base_snapshot_id: etat.snapshot?.id || null,
+          client_save_id: saveId,
+          kind,
+          practice: brouillon.practice || {},
           // Reprise de la version que le serveur vient de servir, jamais une constante
           // écrite en dur : elle avait déjà divergé au passage du référentiel en v3.
           referential_version: etat.referentiel.version,
-          label: elLibelle.value.trim() || repli || null,
+          label: kind === 'checkpoint' ? (repli || 'Bilan') : (elLibelle.value.trim() || repli || null),
           levels: brouillon.levels,
           selections: { current: brouillon.current, later: brouillon.later },
           // Contexte de l'audit modulaire : ce qui a été passé sciemment, et où le
@@ -7412,11 +6426,22 @@
           priorites: etatPriorites(),
         }),
       });
+      if (reponse.status === 409) {
+        await traiterConflitSnapshot();
+        if (automatic) return true; // The automatic queue submits any remaining changes.
+        if (kind === 'autosave' && !estModifie() && !passeesDivergent() && !snapshotEnAttente) return true;
+        if (rebaseRemaining > 0) return await enregistrerMaintenant(libelleAuto,kind,{silent,automatic,rebaseRemaining:rebaseRemaining-1});
+        throw Error('Ton espace est encore modifié sur un autre appareil. Réessaie dans un instant.');
+      }
       if (!reponse.ok) {
         const d = await reponse.json().catch(() => ({}));
         throw new Error(d.erreur || `Le serveur a répondu ${reponse.status}`);
       }
       const data = await reponse.json();
+      // Do not mark a malformed or unrelated acknowledgement as saved.
+      if (!data?.snapshot?.id || !data.snapshot.blob?.levels || !data.computed?.levels ||
+          !Array.isArray(data.snapshot.blob.selections?.current) || !Array.isArray(data.snapshot.blob.selections?.later) ||
+          data.snapshot.blob.client_save_id !== saveId) throw Error('Confirmation de sauvegarde invalide.');
 
       // Le serveur est l'autorité : son état calculé remplace l'aperçu local.
       etat.snapshot = data.snapshot;
@@ -7425,6 +6450,7 @@
       const prioritesEnregistrees = data.priorites ?? data.snapshot.blob.priorites ?? etatPriorites();
       reference = {
         levels: { ...data.snapshot.blob.levels },
+        practice: SpherierCore.clone(data.snapshot.blob.practice || {}),
         current: [...sel.current],
         later: [...sel.later],
         priorites: JSON.parse(JSON.stringify(prioritesEnregistrees)),
@@ -7457,6 +6483,7 @@
 
       brouillon = {
         levels: { ...reference.levels, ...niveauxDepuis },
+        practice: SpherierCore.equal(envoyes.practice, brouillon.practice || {}) ? SpherierCore.clone(reference.practice) : SpherierCore.clone(brouillon.practice || {}),
         current: currentBouge ? [...brouillon.current] : [...reference.current],
         later: laterBouge ? [...brouillon.later] : [...reference.later],
         passees: [...new Set([...passeesServeur, ...passeesAjoutees])]
@@ -7467,14 +6494,17 @@
           : JSON.parse(JSON.stringify(prioritesEnregistrees)),
       };
 
+      etat.computed.levels = { ...brouillon.levels };
+      etat.computed.themes = calculerOuvertureLocale(brouillon.levels);
+      snapshotEnAttente = null;
       // Effacer le brouillon local alors qu'il reste des écarts les perdrait au
       // prochain rechargement : on le réécrit dans ce cas au lieu de le supprimer.
       try {
         if (estModifie() || passeesDivergent()) enregistrerBrouillon();
-        else localStorage.removeItem(cleBrouillon());
+        else effacerBrouillon();
       } catch { /* stockage indisponible : on continue sans filet */ }
+      persisterAudit();
       elLibelle.value = '';
-      majDernierPoint();
       majBarre();
       majAuditInitial();
       majBoutonMois();
@@ -7483,17 +6513,17 @@
         rendreCiel();
         rendreNiveauxAccueil();
       }
-      if (competenceAffichee) rafraichirPanneau(competenceAffichee.code);
+      if (!silent && competenceAffichee && document.activeElement?.id !== 'note-champ') rafraichirPanneau(competenceAffichee.code);
 
       // « Tu peux fermer cette page. » tombait mal en fin de thématique, à l'instant
       // précis où l'écran de résultat invite à poursuivre. Un libellé auto n'est posé
       // que par la fin d'une thématique : il sert de repère pour choisir la phrase.
-      bandeau(repli !== '' ? 'Thématique enregistrée.' : 'Ton sphérier est enregistré.',
+      if (!silent) bandeau(kind === 'checkpoint' ? 'Bilan enregistré.' : 'Ton sphérier est enregistré.',
         retires > 0
           ? `${retires} cible${retires > 1 ? 's ont' : ' a'} été retirée${retires > 1 ? 's' : ''} : sa thématique s'est refermée.`
           : (repli !== ''
             ? 'Tes réponses sont en sécurité. Tu peux continuer ou t\'arrêter là.'
-            : 'Tu peux fermer cette page.'),
+            : (estModifie() ? 'Tes derniers changements attendent encore une sauvegarde.' : 'Tes changements sont conservés dans ton espace.')),
         'succes');
       const evaluees = etat.referentiel.competencies
         .filter((competence) => (brouillon.levels[competence.id] ?? 0) > 0).length;
@@ -7504,8 +6534,8 @@
       return true;
     } catch (err) {
       // Rien n'est perdu : le brouillon local tient, l'écran garde les modifications.
-      bandeau("L'enregistrement n'a pas abouti.",
-        `${err.message}. Tes modifications sont conservées sur cet appareil : réessaie quand la connexion revient.`,
+      if (!silent) bandeau("L'enregistrement n'a pas abouti.",
+        `${err.message}. ${messageConservation()} Réessaie quand la connexion revient.`,
         'echec', { libelle: 'Réessayer', faire: () => enregistrer(repli) });
       return false;
     } finally {
@@ -7521,6 +6551,7 @@
     if (modifies > 5 && !window.confirm(`Annuler ${modifies} positionnements non enregistrés ?`)) return;
     brouillon = {
       levels: { ...reference.levels },
+      practice: SpherierCore.clone(reference.practice || {}),
       current: [...reference.current],
       later: [...reference.later],
       // Annuler des positionnements ne revient pas sur les compétences écartées
@@ -7535,7 +6566,13 @@
     };
     etat.computed.levels = { ...reference.levels };
     etat.computed.themes = calculerOuvertureLocale(brouillon.levels);
-    try { localStorage.removeItem(cleBrouillon()); } catch {}
+    if (brouillon.derniere) {
+      const dimension = dimensionParId(brouillon.derniere.dimensionId);
+      const codes = brouillon.derniere.mode === 'dimension' && dimension ? codesDeDimension(dimension) : codesDeTheme(brouillon.derniere.themeId);
+      const premier = codes.find(estAFaire);
+      if (premier) brouillon.derniere.code = premier;
+    }
+    effacerBrouillon();
     // Le brouillon vient d'être effacé : le contexte d'audit, lui, doit y retourner.
     persisterAudit();
     majBarre();
@@ -7546,7 +6583,7 @@
 
   // Dernier filet : prévenir avant de quitter avec des modifications non enregistrées.
   window.addEventListener('beforeunload', (e) => {
-    if (estModifie()) { e.preventDefault(); e.returnValue = ''; }
+    if (estModifie() || snapshotEnAttente || passeesDivergent() || notesEnAttente()) { e.preventDefault(); e.returnValue = ''; }
   });
 
   // ============================================================
@@ -7618,7 +6655,7 @@
     const liens = positions.slice(1, dimensions.length).map((position) => `<line class="ciel-lien" x1="${positions[0].x}" y1="${positions[0].y}" x2="${position.x}" y2="${position.y}"/>`).join('');
     const prioriteDansCategorie = resultat && brouillon.current.some((code) => codes.includes(code));
     const attribut = resultat ? 'data-resultat-categorie' : 'data-categorie';
-    return `<section class="ciel-categorie" ${attribut}="${echapper(categorie.id)}" role="button" tabindex="0" style="--sphere-color:${categorie.couleur || '#c9a661'}">
+    return `<section class="ciel-categorie" ${attribut}="${echapper(categorie.id)}" style="--sphere-color:${categorie.couleur || '#c9a661'}">
       ${prioriteDansCategorie ? '<span class="priorite-marque">Priorité choisie</span>' : ''}
       <h2 class="ciel-categorie-titre">${echapper(categorie.name)}</h2>
       ${categorie.definition && !resultat ? `<p class="ciel-categorie-def">${echapper(categorie.definition)}</p>` : ''}
@@ -7641,9 +6678,7 @@
         ouvrirCategorie(bloc.dataset.categorie);
       };
       bloc.addEventListener('click', ouvrir);
-      bloc.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ouvrir(event); }
-      });
+
     });
     elCielPiste.querySelectorAll('[data-ouvrir]').forEach((bouton) => {
       bouton.addEventListener('click', (event) => { event.stopPropagation(); ouvrirDimensionDepuisCiel(bouton.dataset.ouvrir); });
@@ -7738,6 +6773,7 @@
     }
   }
 
+  document.getElementById('detail-accueil').onclick = () => { allerAuCiel(); requestAnimationFrame(() => elCiel.scrollIntoView({ block: 'start', behavior: 'auto' })); };
   document.getElementById('detail-retour').addEventListener('click', () => {
     if (etat.vue === 'detail' && etat.categorieOuverte) ouvrirCategorie(etat.categorieOuverte);
     else allerAuCiel();
@@ -7771,7 +6807,7 @@
   // CHARGEMENT
   // ============================================================
   async function lireJson(url) {
-    const reponse = await fetch(url);
+    const reponse = await apiFetch(url);
     if (!reponse.ok) {
       const detail = await reponse.json().catch(() => ({}));
       throw new Error(detail.erreur || `Le serveur a répondu ${reponse.status}`);
@@ -7782,7 +6818,7 @@
   async function signalerProspect(type, details = {}, options = {}) {
     if (!CLIENT_ID) return;
     try {
-      await fetch('/api/prospect-event', {
+      await apiFetch('/api/prospect-event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ uuid: CLIENT_ID, type, ...details }),
@@ -7856,6 +6892,7 @@
         ?? { themes: {}, dimensions: {}, classement: [] };
       reference = {
         levels: { ...etat.computed.levels },
+        practice: SpherierCore.clone(etatClient.snapshot?.blob?.practice || {}),
         current: cur,
         later: [...new Set(sel.later || [])].filter((c) => !cur.includes(c)),
         priorites: JSON.parse(JSON.stringify(prioritesServeur)),
@@ -7865,6 +6902,7 @@
       const auditServeur = etatClient.audit ?? etatClient.snapshot?.blob?.audit ?? {};
       brouillon = {
         levels: { ...reference.levels },
+        practice: SpherierCore.clone(reference.practice || {}),
         current: [...reference.current],
         later: [...reference.later],
         passees: [...(auditServeur.passees || [])],
@@ -7874,34 +6912,16 @@
 
       // Reprise d'un travail interrompu : page fermée, onglet perdu, réseau tombé.
       const repris = lireBrouillon();
-      if (repris && repris.levels) {
-        brouillon = {
-          levels: { ...repris.levels },
-          current: [...(repris.current || [])],
-          later: [...(repris.later || [])],
-          // Le brouillon local est plus récent que le snapshot : il fait autorité sur
-          // le contexte d'audit aussi, sinon un « Passer » non enregistré disparaîtrait.
-          passees: [...(repris.passees || brouillon.passees || [])],
-          derniere: repris.derniere || brouillon.derniere || null,
-          // Même raisonnement pour les priorités : le brouillon local est plus récent.
-          priorites: JSON.parse(JSON.stringify(repris.priorites || brouillon.priorites)),
-        };
-        if (estModifie()) {
-          brouillonRestaure = true;
-          etat.computed.levels = { ...etat.computed.levels, ...brouillon.levels };
-          etat.computed.themes = calculerOuvertureLocale(brouillon.levels);
-          bandeau('Tes modifications ont été retrouvées.',
-            "Elles n'avaient pas été enregistrées : elles t'attendaient sur cet appareil.",
-            'succes', null, { enHaut: true });
-        } else if ((brouillon.passees || []).length === 0 && !brouillon.derniere
-          && (brouillon.priorites?.classement || []).length === 0) {
-          // Le brouillon ne diffère de la référence que sur des niveaux : rien à garder.
-          // S'il porte des compétences passées ou un repère de reprise, on le laisse :
-          // `estModifie()` ne les voit pas, et les effacer les perdrait au rechargement
-          // suivant.
-          try { localStorage.removeItem(cleBrouillon()); } catch {}
+      restaurerTravailLocal(repris, reference);
+      try {
+        const navigation = JSON.parse(memoLire(cleNavigation()) || 'null');
+        if (navigation?.baseSnapshotId === (etat.snapshot?.id || null)) {
+          brouillon.derniere = navigation.derniere || brouillon.derniere;
+          brouillon.passees = navigation.passees || brouillon.passees;
         }
-      }
+      } catch { /* Invalid navigation is safely ignored. */ }
+      etat.computed.levels = { ...brouillon.levels };
+      etat.computed.themes = calculerOuvertureLocale(brouillon.levels);
 
       rendreDimensions();
       // Afficher AVANT de dessiner : getBBox() renvoie zéro dans un élément masqué, et
@@ -7909,14 +6929,9 @@
       masquerMessage();
       elPresentation.hidden = false;
       rendreCiel();
-      majDernierPoint();
       majBarre();
       majBoutonMois();
 
-      const ouvertes = Object.values(etat.computed.themes).filter((t) => t.status === 'open').length;
-      // Formulation tournée vers ce qui est accessible : un ratio « 6 sur 40 » se lit
-      // comme 34 portes fermées, alors que c'est une invitation.
-      elHeaderEtatTexte.textContent = `${ouvertes} thématique${ouvertes > 1 ? 's' : ''} à explorer`;
       elHeaderEtat.hidden = false;
       void signalerProspect('started');
 
@@ -7924,6 +6939,8 @@
 
       document.body.dataset.pret = 'oui';
       document.body.dataset.snapshotCharge = etat.snapshot ? 'oui' : 'non';
+      if (estModifie() || snapshotEnAttente || passeesDivergent()) sauvegardeReponses().request();
+      orienterArrivee();
     } catch (err) {
       afficherMessage(
         'Ton sphérier est momentanément indisponible',
@@ -7948,8 +6965,14 @@
     return brut || 'Erreur inconnue.';
   }
 
+</script>
+<script src="/spherier-priorities.js"></script>
+<script src="/spherier-fiche.js"></script><script src="/spherier-evaluation.js"></script><script src="/spherier-resultats.js"></script>
+<script>
+  initialiserProgression();
   demarrer();
 </script>
 
+<script src="/spherier-tour-assessment.js"></script>
 </body>
 </html>

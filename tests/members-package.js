@@ -1,0 +1,67 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomUUID}=require('node:crypto');
+const {execFileSync}=require('node:child_process');
+const {PGlite}=require('@electric-sql/pglite');
+const {prepareMembers,prepareLegacy}=require('../members/prepare');
+const {createServer}=require('../members/http-server');
+const {ORIGIN,STAGING_REF}=require('../members/runtime');
+(async()=>{
+ const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'spherier-members-'));let db,server;
+ const target={environment:'members-production',environmentId:randomUUID(),projectRef:'b'.repeat(20),sourceProjectRefs:['a'.repeat(20),STAGING_REF],siteUrl:ORIGIN};
+ try{
+  assert.throws(()=>prepareMembers({target:{...target,projectRef:STAGING_REF},destination:path.join(scratch,'bad')}));
+  const built=prepareMembers({target,destination:path.join(scratch,'members')});
+  const manifest=JSON.parse(fs.readFileSync(path.join(built.directory,'manifest.json')));
+  assert.equal(manifest.kind,'members-production');
+  const cloudron=JSON.parse(fs.readFileSync(path.join(built.directory,'CloudronManifest.json')));
+  assert(!cloudron.addons.proxyAuth,'les membres utilisent leurs liens, sans compte Cloudron');
+  assert(!fs.existsSync(path.join(built.directory,'public/recette.html')));
+  execFileSync(process.execPath,['verify-artifact.js'],{cwd:built.directory,stdio:'pipe'});
+  db=new PGlite();await db.exec('create role service_role bypassrls;create role anon;create role authenticated;');
+  const init=fs.readFileSync(path.join(built.directory,'admin/initialize-empty-members.sql'),'utf8');
+  await db.exec(init);assert.equal((await db.query('select count(*)::int n from snapshots')).rows[0].n,0);
+  await assert.rejects(db.exec(init),/base vide/);await db.exec('rollback');
+  const id=randomUUID();let active=true,calls=0;
+  const client={rpc:async()=>({data:{environmentId:target.environmentId,projectRef:target.projectRef}}),from:()=>({select:()=>({eq:(_,value)=>({maybeSingle:async()=>({data:value===id&&active?{status:'active'}:null})})})})};
+  const env={SPHERIER_ENVIRONMENT:'members-production',CLOUDRON_APP_ORIGIN:ORIGIN,CLUB:'coachs',SUPABASE_URL:`https://${target.projectRef}.supabase.co`,SUPABASE_SECRET_KEY:'fake'};
+  server=createServer({root:built.directory,env,client,invoke:async()=>{calls++;return {statusCode:200,body:'{}',headers:{'Content-Type':'application/json'}};}});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+  assert.match(await(await fetch(url+'/')).text(),/lien personnel/);
+  for(const p of ['/members-config.json','/admin/initialize-empty-members.sql','/manifest.json','/runtime.js','/.env','/../members-config.json'])assert.equal((await fetch(url+p)).status,404);
+  assert.equal((await fetch(url+'/api/state?uuid='+id)).status,200);assert.equal(calls,1);
+  active=false;assert.equal((await fetch(url+'/.netlify/functions/state?uuid='+id)).status,403);assert.equal(calls,1);
+  assert.equal((await fetch(url+'/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,403);
+  assert.equal((await fetch(url+'/api/note',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.example'},body:JSON.stringify({uuid:id})})).status,403);
+  const legacy=prepareLegacy({source:{kind:'legacy',environmentId:randomUUID(),projectRef:'a'.repeat(20),siteUrl:'https://spherier-coachs.netlify.app'},destination:path.join(scratch,'legacy')});
+  assert(!fs.existsSync(path.join(legacy.directory,'public/suivi.html')));
+  const html=fs.readFileSync(path.join(legacy.directory,'public/spherier-v2.html'),'utf8');assert.match(html,/SpherierSourceReady/);
+  const original=execFileSync('git',['show','a335e91e5db5dfdab2f0620aa4aed9ef6849997a:public/spherier-v2.html'],{encoding:'utf8'});
+  const design=require('../members/lead-magnet-design');
+  const originalFont=original.match(/<link href="https:\/\/fonts\.googleapis\.com\/css2[^\n]+>/)[0];
+  const reverted=require('../members/lead-magnet-reliability').restoreBaseline(html,original).replace(design.HEAD+'\n','').replace(design.FONT,originalFont).replace('<script src="/member-drafts.js"></script><script src="/member-targets.js"></script><script src="/member-source-entry.js"></script>','').replace('<script>window.SpherierSourceReady.then(()=>{\n','<script>').replace('\n});</script>','</script>');
+  assert.equal(reverted,original,'le reste du parcours historique est intact après retrait de la correction des notes, de la barrière et de la couche visuelle');
+  assert.match(fs.readFileSync(path.join(legacy.directory,'public/lead-magnet-notes.js'),'utf8'),/SpherierLegacyNotes/);
+  const appearance=fs.readFileSync(path.join(legacy.directory,'public/lead-magnet-appearance.js'),'utf8');
+  assert(!/ouvrirSuivi|data-destination|SpherierLexique/.test(appearance),'aucune navigation membres dans le menu d’affichage');
+  assert(!fs.readFileSync(path.join(legacy.directory,'public/lead-magnet-menu.css'),'utf8').includes('#btn-mois'),'les contrôles historiques restent accessibles');
+  assert(!fs.readFileSync(path.join(legacy.directory,'admin/source-barrier.sql'),'utf8').includes('revoke insert'));
+  const {zipFunctions}=await import('@netlify/zip-it-and-ship-it');
+  fs.symlinkSync(path.resolve('node_modules'),path.join(legacy.directory,'node_modules'),'dir');
+  const entries=await zipFunctions(path.join(legacy.directory,'netlify/functions'),path.join(scratch,'bundled'),{basePath:legacy.directory,archiveFormat:'none'});
+  assert(entries.some(e=>e.name==='member-route'));assert(entries.some(e=>e.name==='access'));
+  const {prepare,createAccounts}=require('../scripts/recette/prepare');
+  const accounts=createAccounts(),stagingTarget={hosting:'cloudron',environment:'staging',projectRef:'c'.repeat(20),siteUrl:'https://spherier-recette.astraliscoaching.com'};
+  const staged=prepare({destination:path.join(scratch,'staging'),target:stagingTarget,accounts,handoff:{kind:'staging',environmentId:accounts.environmentId,projectRef:stagingTarget.projectRef}});
+  const rehearsal=new PGlite();
+  try{
+   await rehearsal.exec('create role service_role bypassrls;create role anon;create role authenticated;');
+   const read=name=>fs.readFileSync(path.join(staged.directory,'admin',name),'utf8');
+   await rehearsal.exec(read('01-initialiser-base-vide.sql'));await rehearsal.exec(read('02-migrer-recette.sql'));
+   const before=(await rehearsal.query('select count(*)::int n from snapshots')).rows[0].n;
+   await rehearsal.exec(read('03-source-handoff.sql'));await rehearsal.exec(read('03-source-handoff.sql'));
+   assert.equal((await rehearsal.query('select count(*)::int n from snapshots')).rows[0].n,before);
+   assert.equal((await rehearsal.query('select environment_id::text from spherier_handoff.identity')).rows[0].environment_id,accounts.environmentId);
+   assert.equal((await rehearsal.query('select count(*)::int n from member_routes')).rows[0].n,0,'installer la barrière ne transfère aucun compte');
+  }finally{await rehearsal.close();}
+  console.log('Paquets séparés : membres sans SSO Cloudron, base vide, garde des routes et fichiers privés ; lead magnet historique, emails conservés et orientation empaquetée : OK');
+ }finally{await db?.close();if(server)await new Promise(r=>server.close(r));fs.rmSync(scratch,{recursive:true,force:true});}
+})().catch(e=>{console.error(e);process.exitCode=1;});

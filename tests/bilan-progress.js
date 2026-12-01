@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const P=require('../bilan-progress');
+const s=(date,levels,version=1)=>({id:randomUUID(),cree_le:date,blob:{referential_version:version,levels}});
+const base=s('2026-07-24T12:00:00Z',{A:2,B:3,C:1,D:0,E:1,F:1});
+const first=s('2026-07-25T00:00:00Z',{A:3,B:2,C:2,D:3,E:1,F:2});
+const middle=s('2026-09-01T12:00:00Z',{A:2,B:3,C:3,D:3,E:1,F:2});
+const target=s('2026-10-25T12:00:00Z',{A:2,B:3,C:3,D:3,E:1,F:0});
+const rows=[base,first,middle,target,s('2026-10-26T12:00:00Z',{E:3})];
+const before=structuredClone(rows),p=P.calculate(target,rows);
+assert.deepEqual(P.period(target),{from:'2026-07-25',to:'2026-10-25'});
+assert.deepEqual(P.period(s('2026-05-31T12:00:00Z',{})),{from:'2026-02-28',to:'2026-05-31'});
+assert.deepEqual(P.period(s('2024-05-31T12:00:00Z',{})),{from:'2024-02-29',to:'2024-05-31'});
+assert.deepEqual(P.period(s('2026-10-24T22:30:00Z',{})),{from:'2026-07-25',to:'2026-10-25'});
+assert.deepEqual(p.items.map(e=>e.code).sort(),['A','B','C','F']);
+assert.deepEqual(p.items.find(e=>e.code==='A'),{code:'A',before:2,after:3,at:first.cree_le,current:2});
+assert.deepEqual(p.items.find(e=>e.code==='C'),{code:'C',before:2,after:3,at:middle.cree_le,current:3});
+assert.equal(p.items.find(e=>e.code==='F').current,0);assert.equal(p.compared,true);
+assert.deepEqual(rows,before);
+assert.deepEqual(P.calculate(first,[first]).items,[]);assert.equal(P.calculate(first,[first]).compared,false);
+// The first actual answer inside the period establishes a baseline, including after a skip.
+const x=s('2026-08-01T12:00:00Z',{NEW:0}),y=s('2026-09-01T12:00:00Z',{NEW:1}),z=s('2026-10-25T12:00:00Z',{NEW:2});
+assert.deepEqual(P.calculate(z,[x,y,z]).items.map(e=>[e.code,e.before,e.after]),[['NEW',1,2]]);
+const incompatible=s('2026-09-10T12:00:00Z',{A:1},2);
+assert.deepEqual(P.calculate(target,[base,first,incompatible,target]).items,[]);
+const catalogTarget={...target,blob:{...target.blob,checkpoint:{competencies:[{code:'B',name:'B'}]}}};
+assert.deepEqual(P.calculate(catalogTarget,rows).items.map(e=>e.code),['B']);
+// A rise just before the window stays out, even if the new level remains at the bilan.
+const old=s('2026-07-20T12:00:00Z',{A:1}),rise=s('2026-07-24T21:59:59.999999Z',{A:3}),end=s('2026-10-25T12:00:00Z',{A:3});
+assert.deepEqual(P.calculate(end,[old,rise,end]).items,[]);
+console.log('Progrès : hausses intermédiaires, dernière hausse, premières réponses, trois mois calendaires, référentiel et bilan figé : OK');
