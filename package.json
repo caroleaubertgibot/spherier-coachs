@@ -60,6 +60,7 @@
     "operations:monitor": "node scripts/operations/monitor-members.js",
     "operations:backup:check": "node scripts/operations/backup-members.js check",
     "test:operations:postgres": "node tests/operations-backup-local.js",
+    "test:operations:docker": "node tests/operations-backup-docker.js",
     "operations:backup:offsite": "node scripts/operations/backup-offsite.js"
   },
   "keywords": [],

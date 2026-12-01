@@ -66,8 +66,15 @@ async function createRestorer({ backend, env, run, work }) {
         await dockerRun(['run', '--pull=never', '-d', '--name', container, '--network', 'none', '--memory', '512m',
           '--tmpfs', '/var/lib/postgresql/data:rw', '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', imageId,
           'postgres', '-c', 'listen_addresses=', '-c', 'unix_socket_permissions=0700']);
+        // The official entrypoint starts a temporary socket-only server, then
+        // stops it and execs the final postgres as PID 1. Both servers have TCP
+        // disabled here; a ready socket alone does not distinguish them.
         for (let attempt = 0; ; attempt++) {
-          try { await dockerRun(['exec', container, 'pg_isready', '-U', 'postgres'], { timeoutMs: 5000 }); break; }
+          try {
+            await dockerRun(['exec', container, 'sh', '-ec',
+              'test "$(head -n 1 "$PGDATA/postmaster.pid" 2>/dev/null)" = 1 && exec pg_isready -U postgres -d postgres'], { timeoutMs: 5000 });
+            break;
+          }
           catch { if (attempt === 49) throw error('restore_database_unavailable'); await new Promise(resolve => setTimeout(resolve, 100)); }
         }
         const version = (await dockerRun(['exec', container, 'postgres', '--version'])).trim();

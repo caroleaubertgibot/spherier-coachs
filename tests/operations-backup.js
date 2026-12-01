@@ -43,9 +43,16 @@ function clientFixture({ wrongIdentity = false, extraTable = false } = {}) {
   return client;
 }
 
-function commandsFixture({ restoreMismatch = false, schemaMismatch = false, cryptoMismatch = false, remoteDocker = false, cleanupFails = false, tcpEnabled = false } = {}) {
+function commandsFixture({ restoreMismatch = false, schemaMismatch = false, cryptoMismatch = false, remoteDocker = false, cleanupFails = false, tcpEnabled = false, dockerLifecycle } = {}) {
   const calls = [];
-  let localSocket;
+  const lifecycleObserved = [];
+  let localSocket, finalReady = !dockerLifecycle, fixtureDirectory;
+  if (dockerLifecycle) {
+    fixtureDirectory = fs.mkdtempSync(path.join(root, 'docker-lifecycle-'));
+    // Execute the actual readiness shell against fictitious PID/socket states.
+    // This stub cannot start PostgreSQL or open a network connection.
+    fs.writeFileSync(path.join(fixtureDirectory, 'pg_isready'), '#!/bin/sh\n[ "$FIXTURE_PG_READY" = 1 ]\n', { mode: 0o700 });
+  }
   const run = async (binary, args, options = {}) => {
     calls.push({ binary, args, options });
     binary = path.basename(binary);
@@ -66,7 +73,24 @@ function commandsFixture({ restoreMismatch = false, schemaMismatch = false, cryp
       assert(args.includes('--pull=never'));
       assert.equal(args[args.indexOf('--network') + 1], 'none');
       assert(args.includes('--tmpfs'));
+      assert(args.includes('listen_addresses='));
+      assert(args.includes('unix_socket_permissions=0700'));
+      assert(!args.some(arg => ['-p', '-P', '--publish', '--publish-all'].includes(arg)));
       return 'fake-container';
+    }
+    if (binary === 'docker' && args[0] === 'exec' && dockerLifecycle && (args.includes('pg_isready') || args[2] === 'sh')) {
+      const state = dockerLifecycle[Math.min(lifecycleObserved.length, dockerLifecycle.length - 1)];
+      lifecycleObserved.push(state);
+      fs.writeFileSync(path.join(fixtureDirectory, 'postmaster.pid'), state === 'final' ? '1\n' : state === 'temporary' ? '42\n' : '');
+      if (args[2] === 'sh') {
+        await command('/bin/sh', args.slice(3), { env: { PATH: fixtureDirectory + ':/usr/bin:/bin', PGDATA: fixtureDirectory,
+          FIXTURE_PG_READY: state === 'stopped' ? '0' : '1' }, timeoutMs: 5000 });
+      } else if (state === 'stopped') throw Error('Fixture socket unavailable');
+      finalReady = state === 'final';
+      return '';
+    }
+    if (binary === 'docker' && (args.includes('psql') || args.includes('pg_restore')) && !finalReady) {
+      throw Object.assign(Error('fixture_restore_before_final'), { safeCode: 'fixture_restore_before_final' });
     }
     if (binary === 'docker' && args.includes('pg_restore')) {
       const chunks = []; for await (const chunk of options.stdin) chunks.push(chunk);
@@ -115,7 +139,7 @@ function commandsFixture({ restoreMismatch = false, schemaMismatch = false, cryp
     if (binary === 'gpgconf') return '';
     throw Error('Unexpected command');
   };
-  return { calls, run };
+  return { calls, run, lifecycleObserved };
 }
 
 function removeMockRetainedWork(fixture) {
@@ -150,6 +174,22 @@ function removeMockRetainedWork(fixture) {
   let createdClient = false;
   await assert.rejects(backup({ output: path.join(root, 'plain.dump'), env, createClient: () => { createdClient = true; } }), /encrypted_output_required/);
   assert.equal(createdClient, false);
+
+  const startup = commandsFixture({ dockerLifecycle: ['temporary', 'stopped', 'final'] });
+  const startupOutput = path.join(root, 'docker-restarted.tar.gpg');
+  assert.equal((await backup({ output: startupOutput, env, run: startup.run, createClient: () => clientFixture() })).ok, true);
+  assert.deepEqual(startup.lifecycleObserved, ['temporary', 'stopped', 'final']);
+  assert(startup.calls.some(call => call.binary === 'docker' && call.args.includes('pg_restore')));
+  assert(startup.calls.some(call => call.binary === 'docker' && call.args[0] === 'rm'));
+  const unavailable = commandsFixture({ dockerLifecycle: ['temporary', 'stopped'] });
+  const unavailableOutput = path.join(root, 'docker-unavailable.tar.gpg');
+  await assert.rejects(backup({ output: unavailableOutput, env, run: unavailable.run, createClient: () => clientFixture() }), /restore_database_unavailable/);
+  assert.equal(unavailable.lifecycleObserved.length, 50);
+  assert(!unavailable.calls.some(call => call.binary === 'docker' && (call.args.includes('psql') || call.args.includes('pg_restore'))));
+  assert(unavailable.calls.some(call => call.binary === 'docker' && call.args[0] === 'rm'));
+  assert(!fs.existsSync(unavailableOutput)); assert(!fs.existsSync(unavailableOutput + '.json'));
+  const unavailableDump = unavailable.calls.find(call => call.binary === 'pg_dump' && call.args.some(arg => arg.startsWith('--file=')));
+  assert(!fs.existsSync(path.dirname(unavailableDump.args.find(arg => arg.startsWith('--file=')).slice(7))));
 
   const output = path.join(root, 'verified.tar.gpg'), commands = commandsFixture(), client = clientFixture({ extraTable: true });
   const result = await backup({ output, env, run: commands.run, createClient: () => client });

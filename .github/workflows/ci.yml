@@ -57,3 +57,5 @@ jobs:
         timeout-minutes: 5
       # PostgreSQL jetable, sans port publié, sans secret ni donnée de membre.
       - run: npm run test:members:concurrency
+      # Réutilise l’image PostgreSQL téléchargée par le test précédent.
+      - run: npm run test:operations:docker
