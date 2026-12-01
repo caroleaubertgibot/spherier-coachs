@@ -13,7 +13,10 @@ async function blocked(db,application){for(let i=0;i<30;i++){if(await sql(db,`se
  let created=false;const sessions=[];
  try{
   await processRun(['run','-d','--name',name,'--network','none','--memory','256m','--tmpfs','/var/lib/postgresql/data:rw','-e','POSTGRES_HOST_AUTH_METHOD=trust','postgres:17-alpine']);created=true;
-  for(let i=0;i<50;i++){try{await processRun(['exec',name,'pg_isready','-U','postgres']);break;}catch{if(i===49)throw Error('PostgreSQL indisponible');await new Promise(r=>setTimeout(r,100));}}
+  // The image first starts a socket-only server for initialization, then stops
+  // it. Require the final TCP listener inside the isolated container; no port
+  // is exposed to the host. A socket-ready check can race that restart.
+  for(let i=0;i<100;i++){try{await processRun(['exec',name,'pg_isready','-h','127.0.0.1','-U','postgres','-d','postgres']);break;}catch{if(i===99)throw Error('PostgreSQL final indisponible');await new Promise(r=>setTimeout(r,200));}}
   await sql('postgres','create role service_role bypassrls;create role anon;create role authenticated;create database source_fixture;create database target_fixture;');
   const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   await sql('source_fixture',execFileSync('git',['show','a335e91:supabase/schema.sql'],{cwd:root,encoding:'utf8'})+'\ngrant all on notes,snapshots to service_role;\n'+read('members/sql/source.sql'));

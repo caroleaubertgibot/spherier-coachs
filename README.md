@@ -16,7 +16,7 @@ La branche `main` historique reste distincte de la branche des nouvelles sources
 
 ## Développer et vérifier
 
-Utiliser Node 22 et les dépendances verrouillées :
+Utiliser Node 22.13 ou une version 22 plus récente, puis les dépendances verrouillées :
 
 ```sh
 npm ci

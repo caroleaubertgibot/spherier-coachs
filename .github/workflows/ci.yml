@@ -28,6 +28,10 @@ jobs:
           # Les tests de transition reconstruisent la version historique a335e91.
           fetch-depth: 0
           persist-credentials: false
+      - name: Vérifier l’accès à l’historique dans le conteneur
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git cat-file -e a335e91e5db5dfdab2f0620aa4aed9ef6849997a:supabase/schema.sql
       - uses: actions/setup-node@v6
         with:
           node-version: 22
