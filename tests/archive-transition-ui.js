@@ -123,10 +123,12 @@ function assembledHandler(directory, name) {
         await page.locator('#note-btn').click();
         await page.waitForFunction(() => document.querySelector('#note-etat').textContent.includes('Enregistrée'));
         assert.equal(fixture.notes[competency.id].texte, 'Note fictive préservée avec la transition archive.');
+        const answerSaved = page.waitForResponse(response => response.url().endsWith('/api/snapshot') && response.status() === 201);
         await page.locator('.marche[data-niveau="2"]').click();
+        await answerSaved;
+        await page.locator('#lead-answer-panel-status').filter({hasText: 'Réponses enregistrées'}).waitFor();
         await page.locator('#panneau-fermer').click();
         await page.locator('#voile').waitFor({ state: 'hidden' });
-        await page.locator('#btn-enregistrer').click();
         await page.waitForFunction(() => !document.querySelector('#barre').classList.contains('visible'));
         await page.reload();
         await page.locator('body[data-pret="oui"]').waitFor();

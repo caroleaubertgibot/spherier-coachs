@@ -49,6 +49,9 @@ html[data-preview-theme] .cat-carte-titre {
 html[data-preview-theme] .cat-carte-aide { font-size:14px;line-height:1.5; }
 html[data-preview-theme="clair"] .note-etat.enregistree { color:#2d5a40; }
 html[data-preview-theme="clair"] .note-etat.echec { color:#8f342b; }
+html[data-preview-theme] .lead-answer-status { font:400 14px/1.5 var(--font-body, sans-serif);color:var(--paper);margin:8px 0 0; }
+html[data-preview-theme] .lead-answer-retry { font:inherit;color:inherit;background:var(--preview-field);border:1px solid var(--preview-border);border-radius:4px;padding:3px 8px;margin-left:8px;cursor:pointer; }
+html[data-preview-theme] .lead-answer-status[hidden], html[data-preview-theme] .lead-answer-retry[hidden] { display:none; }
 /* Preserve the historical staircase without pushing its first two buttons
    outside the reading area. The indent is part of each button's width. */
 html[data-preview-theme] .marche-2 { width:calc(100% - 14px); }

@@ -106,9 +106,15 @@ function prepareLegacy({source,destination}={}){
  w.write('members/source-config.json',JSON.stringify(source,null,2));
  const accessFile='netlify/functions/access.js';
  w.write(accessFile,require('./lead-magnet-reliability').applyAccessGuard(fs.readFileSync(path.join(out,accessFile),'utf8')));
+ const snapshotAdapter=require('./lead-magnet-snapshot');
+ const snapshotBaseline=fs.readFileSync(path.join(out,'snapshot-v2.js'),'utf8');
+ w.write('snapshot-v2.js',require('./lead-magnet-priorities').applySnapshot(snapshotAdapter.applySnapshotStore(snapshotBaseline,snapshotBaseline),snapshotBaseline));
+ w.copy('members/legacy-snapshot-store.js');w.copy('members/legacy-snapshot-handler.js');
+ w.copy('members/legacy-state-handler.js');
+ w.copy('members/sql/lead-magnet-snapshot-cas.sql','admin/lead-magnet-snapshot-cas.sql');
  for(const name of ['state','snapshot','note','history']){
   const from=`netlify/functions/${name}.js`;if(!names.includes(from))continue;
-  const original=fs.readFileSync(path.join(out,from));w.write(`server/handlers/${name}.js`,original);
+  const original=name==='snapshot'?snapshotAdapter.handlerSource:name==='state'?snapshotAdapter.stateHandlerSource:fs.readFileSync(path.join(out,from));w.write(`server/handlers/${name}.js`,original);
   w.write(from,`const {creerClientServeur}=require('../../supabase-client');const {wrap}=require('../../members/source-handler');exports.handler=wrap({name:'${name}',client:creerClientServeur(),config:require('../../members/source-config.json'),handler:require('../../server/handlers/${name}').handler});\n`);
  }
  w.write('netlify/functions/member-route.js',"const {creerClientServeur}=require('../../supabase-client');exports.handler=require('../../members/source-handler').wrap({name:'member-route',client:creerClientServeur(),config:require('../../members/source-config.json')});\n");
@@ -122,14 +128,14 @@ function prepareLegacy({source,destination}={}){
  html=html.replace(scripts[0][0],'<script>window.SpherierSourceReady.then(()=>{\n'+scripts[0][1]+'\n});</script>');
  html=html.replace('</head>','<script src="/member-drafts.js"></script><script src="/member-targets.js"></script><script src="/member-source-entry.js"></script></head>');
  for(const [name,content]of Object.entries(leadMagnetDesign.assets()))w.write('public/'+name,content);
- w.copy('members/browser/lead-magnet-notes.js','public/lead-magnet-notes.js');
- w.write('public/spherier-v2.html',require('./lead-magnet-reliability').applyReliability(leadMagnetDesign.applyDesign(html),legacyHtml));
+ for(const [name,content]of Object.entries(require('./lead-magnet-client').assets()))w.write('public/'+name,content);
+ w.write('public/spherier-v2.html',require('./lead-magnet-client').applyClient(leadMagnetDesign.applyDesign(html),legacyHtml));
  let sql=fs.readFileSync(path.join(ROOT,'members/sql/source.sql'),'utf8').replace(/^commit;\s*$/im,'');
  sql+=`\ninsert into spherier_handoff.identity(environment_id,project_ref,kind) values(${quoted(source.environmentId)},${quoted(source.projectRef)},'legacy') on conflict(singleton) do nothing;\ndo $$ begin if not exists(select 1 from spherier_handoff.identity where environment_id=${quoted(source.environmentId)}::uuid and project_ref=${quoted(source.projectRef)}) then raise exception 'Identité source différente'; end if; end $$;\n${destinationConstraint(source)}commit;\n`;
  if(archiveRouting){
   w.write('admin/archive-routing.json',JSON.stringify({mode:'verified-export',verification:archiveRouting.verification,members:archiveRouting.mappings.length,sourceWritesFenced:false,databaseMigrationRequired:false,draftPolicy:'server'},null,2)+'\n');
  }else w.write('admin/source-barrier.sql',sql);
- w.manifest({kind:'lead-magnet-handoff',buildId,baseline:BASELINE,source,createdAt:new Date().toISOString()});
+ w.manifest({kind:'lead-magnet-handoff',buildId,baseline:BASELINE,source,createdAt:new Date().toISOString(),snapshotPersistence:{contract:'legacy-cas-v1',databaseMigrationRequired:true,sqlFile:'admin/lead-magnet-snapshot-cas.sql'}});
  return {directory:out,buildId};
 }
 if(require.main===module){try{const [mode,file]=process.argv.slice(2);const config=JSON.parse(fs.readFileSync(file,'utf8'));console.log(JSON.stringify(mode==='members'?prepareMembers({target:config}):mode==='legacy'?prepareLegacy({source:config}):(()=>{throw Error('Utiliser members ou legacy avec un fichier de cible');})()));}catch(e){console.error(e.message);process.exitCode=1;}}

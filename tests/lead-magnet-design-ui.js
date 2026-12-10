@@ -113,8 +113,7 @@ async function settled(page) {
     await page.locator('.marche[data-niveau="2"]').click();
     await page.locator('#panneau-fermer').click();
     await page.locator('#voile').waitFor({state: 'hidden'});
-    assert.equal(await page.locator('#barre').isVisible(), true, 'sauvegarde disponible après réponse modifiée');
-    await page.locator('#btn-enregistrer').click();
+    await page.locator('#lead-answer-status').filter({hasText: 'Réponses enregistrées'}).waitFor();
     await page.waitForFunction(() => !document.querySelector('#barre').classList.contains('visible'));
     assert(fixture.events.some(event => event.path === '/api/snapshot' && event.body.levels[competency.id] === 2));
     await page.reload();

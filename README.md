@@ -31,6 +31,8 @@ Le test `npm run test:members:concurrency` utilise PostgreSQL jetable via Docker
 
 La CI ne possède aucun secret de production ni commande de déploiement. Les sources Git et la publication Netlify sont deux opérations distinctes.
 
+Le test `npm run test:lead-magnet:postgres` vérifie les écritures concurrentes du lead magnet dans un cluster PostgreSQL 17 local jetable. Il exige les chemins absolus `SPHERIER_BACKUP_PG_BIN` et `SPHERIER_BACKUP_PG_SHARE`. Il n’accepte aucune connexion à une base distante et reste distinct du job PostgreSQL actuel de la CI.
+
 ## Préparer une publication
 
 L’opérateur conserve les fichiers de configuration sous `.local/`, ignoré par Git. Ils désignent un environnement et une destination précis. Les identifiants de membres et les correspondances d’anciens liens restent dans cette zone privée ou dans la configuration serveur du paquet. Ne pas placer un fichier de cible contenant ces informations dans `public/`.
@@ -45,6 +47,12 @@ npm run prepare:lead-magnet -- .local/source-lead-magnet.json
 Chaque génération produit un dossier identifié avec son manifeste. Ne pas modifier ce dossier après vérification. Vérifier le site, la base, les fichiers et leurs empreintes avec les outils de `scripts/netlify/`, puis utiliser uniquement ce dossier comme source de publication. Les clés serveur viennent du gestionnaire de secrets et de la configuration privée du site ; elles ne vont jamais dans le navigateur ou dans le dépôt.
 
 La publication suit la recette, une sauvegarde restaurable, la validation du paquet et du créneau, puis les contrôles sur le site effectivement servi. Le registre d’accès et les outils d’import distinguent la copie d’un membre de son activation. Une préparation n’ouvre pas son accès.
+
+### Contrat de sauvegarde du lead magnet
+
+Le candidat sauvegarde chaque réponse et chaque choix de priorité, avec comparaison atomique de la version de départ. Le manifeste impose la migration dédiée `admin/lead-magnet-snapshot-cas.sql`, générée depuis `members/sql/lead-magnet-snapshot-cas.sql`. Elle doit être vérifiée et installée sur la seule base historique concernée avant les nouveaux handlers de lecture et d’écriture. Le routage depuis une archive ne dispense pas de cette migration de sauvegarde.
+
+Avant installation, contrôler l’identité de la source, son schéma, ses droits et les autres chemins d’écriture, puis restaurer une sauvegarde dans un espace isolé. Ne pas appliquer les migrations membres complètes à la base des prospects. Les anciens clients sans version reçoivent une erreur 428 demandant un rechargement ; un conflit de version produit 409. Après installation, tout retour applicatif conserve ce contrat et les données courantes.
 
 ## Repères dans le code
 

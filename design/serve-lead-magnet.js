@@ -9,7 +9,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { applyDesign, assets } = require('../members/lead-magnet-design');
-const { applyReliability } = require('../members/lead-magnet-reliability');
+const { applyClient: applyReliability, assets: reliabilityAssets } = require('../members/lead-magnet-client');
+const { createHandler } = require('../members/legacy-snapshot-handler');
 const ROOT = path.resolve(__dirname, '..');
 const BASELINE = 'a335e91e5db5dfdab2f0620aa4aed9ef6849997a';
 const USER = '00000000-0000-4000-8000-000000000097';
@@ -18,14 +19,39 @@ const historical = name => execFileSync('git', ['show', BASELINE + ':' + name], 
 async function startPreview({ port = 0 } = {}) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'spherier-lead-design-'));
   for (const file of ['snapshot-v2.js', 'supabase-client.js', 'club.config.js', 'ouverture-v2.js']) fs.writeFileSync(path.join(scratch, file), historical(file));
+  const snapshotBaseline = historical('snapshot-v2.js');
+  fs.writeFileSync(path.join(scratch, 'snapshot-v2.js'), require('../members/lead-magnet-priorities').applySnapshot(snapshotBaseline, snapshotBaseline));
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(scratch, 'node_modules'), 'dir');
   const model = require(path.join(scratch, 'snapshot-v2.js'));
   const reference = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/2026-10-23-couleurs/reference.json')));
   reference.bookingUrl = '/reservation-apercu';
   const original = historical('public/spherier-v2.html');
-  const visualAssets = assets();
-  visualAssets['lead-magnet-notes.js'] = fs.readFileSync(path.join(ROOT, 'members/browser/lead-magnet-notes.js'), 'utf8');
+  const visualAssets = {...assets(), ...reliabilityAssets()};
   let snapshot = null;
+  const snapshots = [], snapshotGates = [], pendingGates = new Set();
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const snapshotHandler = createHandler({
+    getReferential: async () => reference,
+    model: { ...model, async ecrireSnapshotV2({ clientId, libelle, blob, baseSnapshotId }) {
+      // The compare and append run together, without an await between them.
+      // PostgreSQL locking itself is covered by lead-magnet-concurrency.js.
+      if ((snapshot?.id || null) !== baseSnapshotId) throw Object.assign(Error('Fixture CAS conflict'), { status: 409 });
+      snapshot = { id: randomUUID(), client_id: clientId, cree_le: new Date().toISOString(), libelle, blob: clone(blob) };
+      snapshots.push(clone(snapshot));
+      return clone(snapshot);
+    } },
+    limiter: { depasse: () => false }, clientIp: () => '127.0.0.1',
+  });
+  // Node-only fixture controls. No HTTP endpoint can change transport behaviour.
+  const holdNextSnapshot = ({ afterCommit = false, loseResponse = false } = {}) => {
+    let arrive, release, finish;
+    const arrived = new Promise(resolve => { arrive = resolve; });
+    const held = new Promise(resolve => { release = resolve; });
+    const finished = new Promise(resolve => { finish = resolve; });
+    const gate = { afterCommit, loseResponse, arrive, held, release, finish };
+    snapshotGates.push(gate); pendingGates.add(gate);
+    return { arrived, release, finished };
+  };
   const notes = {}, events = [];
   const send = (res, status, value, type = 'application/json') => {
     res.writeHead(status, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
@@ -42,7 +68,13 @@ async function startPreview({ port = 0 } = {}) {
       if (url.pathname === '/api/referential') return send(res, 200, reference);
       if (url.pathname === '/api/state') {
         if (url.searchParams.get('uuid') !== USER) return send(res, 403, { erreur: 'Utilise uniquement le compte fictif de cet aperçu.' });
-        return send(res, 200, { ...model.composerEtat({ referentiel: reference, snapshot }), notes });
+        const ack = url.searchParams.get('ack');
+        if (ack !== null && !model.estUuidV4(ack)) return send(res, 400, { erreur: 'Identifiant de confirmation fictive invalide.' });
+        // Both values are captured synchronously, with no await between reads.
+        const current = snapshot;
+        const acknowledged = ack === null ? undefined : snapshots.find(row => row.blob.client_save_id === ack.trim().toLowerCase()) || null;
+        return send(res, 200, { ...model.composerEtat({ referentiel: reference, snapshot: current }), notes,
+          ...(ack === null ? {} : { acknowledged }) });
       }
       if (req.method === 'POST') {
         let raw = ''; for await (const chunk of req) { raw += chunk; if (raw.length > 2000000) return send(res, 413, {}); }
@@ -52,10 +84,13 @@ async function startPreview({ port = 0 } = {}) {
         if (body?.uuid !== USER) return send(res, 403, { erreur: 'Compte fictif requis.' });
         events.push({ path: url.pathname, body });
         if (url.pathname === '/api/snapshot') {
-          const validated = model.validerEtNormaliser({ referentiel: reference, corps: body });
-          if (validated.erreurs.length) return send(res, 400, { erreur: validated.erreurs.join(' ') });
-          snapshot = { id: randomUUID(), cree_le: new Date().toISOString(), libelle: validated.libelle, blob: validated.blob };
-          return send(res, 201, model.composerEtat({ referentiel: reference, snapshot }));
+          const gate = snapshotGates.shift();
+          if (gate && !gate.afterCommit) { gate.arrive(); await gate.held; }
+          const result = await snapshotHandler({ httpMethod: req.method, body: raw, headers: {} });
+          if (gate?.afterCommit) { gate.arrive(); await gate.held; }
+          if (gate) { pendingGates.delete(gate); gate.finish({ statusCode: result.statusCode }); }
+          if (gate?.loseResponse) { res.destroy(); return; }
+          return send(res, result.statusCode, JSON.parse(result.body));
         }
         if (url.pathname === '/api/note') {
           const note = { code: body.code, texte: String(body.texte || '').trim(), maj_le: new Date().toISOString(), supprimee: !body.texte };
@@ -67,8 +102,12 @@ async function startPreview({ port = 0 } = {}) {
     } catch { send(res, 400, { erreur: 'Requête invalide dans l’aperçu.' }); }
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); });
-  const close = async () => { server.closeAllConnections(); await new Promise(r => server.close(r)); fs.rmSync(scratch, { recursive: true, force: true }); };
-  return { server, close, url: `http://127.0.0.1:${server.address().port}`, user: USER, reference, notes, events };
+  const close = async () => {
+    for (const gate of pendingGates) gate.release();
+    server.closeAllConnections(); await new Promise(r => server.close(r)); fs.rmSync(scratch, { recursive: true, force: true });
+  };
+  return { server, close, url: `http://127.0.0.1:${server.address().port}`, user: USER, reference, notes, events,
+    holdNextSnapshot, snapshots, latestSnapshot: () => clone(snapshot) };
 }
 
 if (require.main === module) startPreview().then(instance => {
