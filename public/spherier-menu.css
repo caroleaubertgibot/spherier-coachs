@@ -29,6 +29,13 @@
   .panneau:has(> .theme-toolbar) > .panneau-plein-ecran { padding-inline:8px; font-size:12px; }
 }
 @media print { .theme-home, .theme-toolbar { display:none !important; } }
+/* A long competency heading must not consume the note's reading area at
+   high zoom or in landscape. Scroll the whole card in document order. */
+@media(max-height:600px) {
+  html[data-preview-theme] #panneau:has(#note-champ) { overflow-y:auto; overscroll-behavior:contain; }
+  html[data-preview-theme] #panneau:has(#note-champ) > .panneau-corps { overflow:visible; flex-shrink:0; }
+  html[data-preview-theme] #panneau:has(#note-champ) .note-bloc { position:static; }
+}
 /* Shared navigation. Preserve the existing celestial homepage below it. */
 .app-navigation { display:flex; flex-wrap:wrap; gap:4px; margin-right:auto; }
 .app-navigation button { border:0; background:transparent; padding:9px 12px; min-height:44px; border-radius:5px; }

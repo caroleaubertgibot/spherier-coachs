@@ -45,7 +45,7 @@
     "test:visite": "node tests/tour-api.js && node tests/tour-sql.js && node tests/tour-entry-ui.js && node tests/tour-completion-ui.js && node tests/tour-ui.js && node tests/tour-back-ui.js && node tests/tour-priorities-ui.js",
     "test:transition": "node tests/deployment-sql.js && node tests/transition-ui.js",
     "test:production:package": "node tests/netlify-source-build.js && node tests/production-package.js && node tests/netlify-package-safety.js",
-    "test:release": "npm test && npm run test:reprise && npm run test:suivi:sauvegarde && npm run test:suivi:pilotage && npm run test:journal && npm run test:bilans && npm run test:timeline && npm run test:bilans:progres && npm run test:visite && npm run test:transition && npm run test:recette && npm run test:production:package && npm run test:members && npm run test:members:rehome && npm run test:lead-magnet && npm run test:lead-magnet:scores && npm run test:lead-magnet:priorities && npm run test:lead-magnet:notes && npm run test:lead-magnet:answers && npm run test:lead-magnet:atomic && npm run test:lead-magnet:reprise && npm run test:members:archive && npm run test:operations",
+    "test:release": "npm test && npm run test:reprise && npm run test:suivi:sauvegarde && npm run test:suivi:pilotage && npm run test:journal && npm run test:bilans && npm run test:timeline && npm run test:bilans:progres && npm run test:visite && npm run test:transition && npm run test:recette && npm run test:production:package && npm run test:members && npm run test:members:rehome && npm run test:lead-magnet && npm run test:lead-magnet:scores && npm run test:lead-magnet:priorities && npm run test:lead-magnet:notes && npm run test:lead-magnet:answers && npm run test:lead-magnet:atomic && npm run test:lead-magnet:reprise && npm run test:members:archive && npm run test:operations && npm run test:notes:layout",
     "prepare:members": "node members/prepare.js members",
     "prepare:lead-magnet": "node members/prepare.js legacy",
     "preview:lead-magnet": "node design/serve-lead-magnet.js",
@@ -68,7 +68,8 @@
     "test:lead-magnet:answers": "node tests/lead-magnet-answer-store.js && node tests/lead-magnet-answers-ui.js && BROWSER=webkit node tests/lead-magnet-answers-ui.js",
     "test:lead-magnet:scores": "node tests/lead-magnet-scores.js && BROWSER=webkit node tests/lead-magnet-scores.js",
     "test:lead-magnet:priorities": "node tests/lead-magnet-priorities.js && node tests/lead-magnet-priorities-ui.js && BROWSER=webkit node tests/lead-magnet-priorities-ui.js",
-    "operations:monitor:lead": "node scripts/operations/monitor-lead.js"
+    "operations:monitor:lead": "node scripts/operations/monitor-lead.js",
+    "test:notes:layout": "node tests/competency-note-layout.js && BROWSER=webkit node tests/competency-note-layout.js"
   },
   "keywords": [],
   "author": "",
