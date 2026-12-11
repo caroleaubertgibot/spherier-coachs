@@ -170,4 +170,10 @@ function applyAccessGuard(source) {
   if (source.split(ACCESS_ANCHOR).length !== 2 || source.includes(ACCESS_GUARD)) throw Error('Traitement historique de l’accès à vérifier');
   return source.replace(ACCESS_ANCHOR, ACCESS_GUARD + ACCESS_ANCHOR);
 }
-module.exports = {applyReliability, restoreBaseline, applyAccessGuard, assets};
+function applyNoteTimestamp(source) {
+  const before = ".upsert({ client_id: clientId, code, texte }, { onConflict: 'client_id,code' })";
+  if (source.split(before).length !== 2) throw Error('Écriture historique des notes à vérifier');
+  // Only future saves get a new modification date. IDs and creation dates stay untouched.
+  return source.replace(before, ".upsert({ client_id: clientId, code, texte, maj_le: new Date().toISOString() }, { onConflict: 'client_id,code' })");
+}
+module.exports = {applyReliability, restoreBaseline, applyAccessGuard, applyNoteTimestamp, assets};

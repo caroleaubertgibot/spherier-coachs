@@ -45,6 +45,7 @@ const {ORIGIN,STAGING_REF}=require('../members/runtime');
   assert.match(fs.readFileSync(path.join(legacy.directory,'public/lead-magnet-answers.js'),'utf8'),/SpherierLegacyAnswers/);
   assert.match(fs.readFileSync(path.join(legacy.directory,'server/handlers/snapshot.js'),'utf8'),/legacy-snapshot-handler/);
   assert.match(fs.readFileSync(path.join(legacy.directory,'snapshot-v2.js'),'utf8'),/legacy-snapshot-store/);
+  assert.equal(fs.readFileSync(path.join(legacy.directory,'notes-v3.js'),'utf8'),require('../members/lead-magnet-reliability').applyNoteTimestamp(execFileSync('git',['show','a335e91:notes-v3.js'],{encoding:'utf8'})));
   assert(!fs.readFileSync(path.join(legacy.directory,'snapshot-v2.js'),'utf8').includes('.insert('),'aucune ancienne écriture directe des snapshots');
   const legacyManifest=JSON.parse(fs.readFileSync(path.join(legacy.directory,'manifest.json')));
   assert.equal(legacyManifest.snapshotPersistence.contract,'legacy-cas-v1');

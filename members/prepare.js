@@ -106,6 +106,7 @@ function prepareLegacy({source,destination}={}){
  w.write('members/source-config.json',JSON.stringify(source,null,2));
  const accessFile='netlify/functions/access.js';
  w.write(accessFile,require('./lead-magnet-reliability').applyAccessGuard(fs.readFileSync(path.join(out,accessFile),'utf8')));
+ w.write('notes-v3.js',require('./lead-magnet-reliability').applyNoteTimestamp(fs.readFileSync(path.join(out,'notes-v3.js'),'utf8')));
  const snapshotAdapter=require('./lead-magnet-snapshot');
  const snapshotBaseline=fs.readFileSync(path.join(out,'snapshot-v2.js'),'utf8');
  w.write('snapshot-v2.js',require('./lead-magnet-priorities').applySnapshot(snapshotAdapter.applySnapshotStore(snapshotBaseline,snapshotBaseline),snapshotBaseline));
