@@ -1,10 +1,10 @@
-name: Vérifier la disponibilité du Sphérier membres
+name: Vérifier la disponibilité des deux Sphériers
 
 on:
   workflow_dispatch:
     inputs:
       expected_build:
-        description: Identifiant du paquet attendu (facultatif)
+        description: Identifiant du paquet membres attendu (facultatif)
         required: false
         type: string
 
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       # Seulement des lectures publiques. Aucun lien personnel, aucune clé.
-      - name: Contrôler le site et son API
+      - name: Contrôler le site membres et son API
         env:
           SPHERIER_EXPECTED_BUILD: ${{ inputs.expected_build }}
         run: |
@@ -30,3 +30,6 @@ jobs:
           else
             node scripts/operations/monitor-members.js
           fi
+      - name: Contrôler le lead magnet et son API
+        if: ${{ !cancelled() }}
+        run: node scripts/operations/monitor-lead.js

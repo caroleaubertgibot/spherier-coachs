@@ -2,57 +2,7 @@
 
 const ORIGIN = 'https://spherier-coachs-membres-pyxis.netlify.app';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const MAX_BYTES = 2 * 1024 * 1024;
-
-function failure(code) { return Object.assign(new Error(code), { safeCode: code }); }
-
-async function bodyWithinLimit(response) {
-  if (Number(response.headers.get('content-length')) > MAX_BYTES) throw failure('response_too_large');
-  if (!response.body) return '';
-  const reader = response.body.getReader(), chunks = [];
-  let length = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      length += value.byteLength;
-      if (length > MAX_BYTES) throw failure('response_too_large');
-      chunks.push(Buffer.from(value));
-    }
-  } finally { await reader.cancel().catch(() => {}); }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
-async function check({ name, pathname, validate }, { fetchImpl, timeoutMs }) {
-  const controller = new AbortController(), started = Date.now();
-  let timer;
-  try {
-    const request = (async () => {
-      const response = await fetchImpl(ORIGIN + pathname, {
-        method: 'GET', redirect: 'error', signal: controller.signal,
-        headers: { Accept: pathname.startsWith('/api/') ? 'application/json' : 'text/plain, text/html' },
-      });
-      const body = await bodyWithinLimit(response);
-      validate(response, body);
-      return { name, ok: true, httpStatus: response.status };
-    })();
-    const deadline = new Promise((_, reject) => {
-      timer = setTimeout(() => { controller.abort(); reject(failure('timeout')); }, timeoutMs);
-    });
-    return { ...await Promise.race([request, deadline]), durationMs: Date.now() - started };
-  } catch (error) {
-    // Neither response bodies, redirect locations nor request errors enter logs.
-    return { name, ok: false, code: error.safeCode || 'request_failed', durationMs: Date.now() - started };
-  } finally { clearTimeout(timer); controller.abort(); }
-}
-
-function requireStatus(response, expected) {
-  if (response.status !== expected) throw failure('unexpected_http_status');
-}
-function jsonResponse(response, text) {
-  if (!/^application\/json(?:;|$)/i.test(response.headers.get('content-type') || '')) throw failure('invalid_content_type');
-  try { return JSON.parse(text); } catch { throw failure('invalid_json'); }
-}
+const { failure, bodyWithinLimit, check, requireStatus, jsonResponse } = require('./monitor-http');
 
 async function monitor({ fetchImpl = globalThis.fetch, timeoutMs = 10000, expectedBuild, expectedCompetencies = 192, expectedThemes = 33 } = {}) {
   if (!Number.isInteger(timeoutMs) || timeoutMs < 10 || timeoutMs > 30000) throw failure('invalid_timeout');
@@ -84,7 +34,7 @@ async function monitor({ fetchImpl = globalThis.fetch, timeoutMs = 10000, expect
       if (data?.code !== 'member_unavailable' || !/\bno-store\b/i.test(response.headers.get('cache-control') || '')) throw failure('invalid_access_guard');
     } },
   ];
-  const checks = await Promise.all(definitions.map(definition => check(definition, { fetchImpl, timeoutMs })));
+  const checks = await Promise.all(definitions.map(definition => check(definition, { fetchImpl, timeoutMs, origin: ORIGIN })));
   return { checkedAt: new Date().toISOString(), site: 'members-pyxis', ok: checks.every(item => item.ok), checks };
 }
 
