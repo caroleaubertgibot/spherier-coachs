@@ -48,6 +48,12 @@ Chaque génération produit un dossier identifié avec son manifeste. Ne pas mod
 
 La publication suit la recette, une sauvegarde restaurable, la validation du paquet et du créneau, puis les contrôles sur le site effectivement servi. Le registre d’accès et les outils d’import distinguent la copie d’un membre de son activation. Une préparation n’ouvre pas son accès.
 
+### Recette isolée du lead magnet
+
+`node scripts/recette/prepare-legacy.js .local/configuration-recette-lead.json` fabrique un paquet de test à partir du même générateur que le lead magnet. La configuration contient `target` (environnement `staging`, projet Supabase, site Netlify et URL explicites), `accounts` (trois profils fictifs issus de `createAccounts`) et éventuellement `destination`. Les secrets restent dans la configuration privée de l’hébergeur.
+
+Utiliser une base séparée portant le schéma historique et la migration `legacy-cas-v1`. Le paquet fournit `admin/fixture-accounts.sql`, qui refuse une base contenant déjà des réponses ou notes. La page `/recette.html` donne accès aux comptes fictifs. L’environnement refuse les bases de production connues, les identifiants absents de sa liste et les intégrations Notion/email. Le site Netlify doit rester privé pour la publication stable et les aperçus ; ce réglage d’hébergement est vérifié séparément du code. `test:recette` contrôle aussi l’assemblage, l’inclusion des dépendances des fonctions et ces refus, sans réseau ni données réelles.
+
 ### Contrat de sauvegarde du lead magnet
 
 Le candidat sauvegarde chaque réponse et chaque choix de priorité, avec comparaison atomique de la version de départ. Le manifeste impose la migration dédiée `admin/lead-magnet-snapshot-cas.sql`, générée depuis `members/sql/lead-magnet-snapshot-cas.sql`. Elle doit être vérifiée et installée sur la seule base historique concernée avant les nouveaux handlers de lecture et d’écriture. Le routage depuis une archive ne dispense pas de cette migration de sauvegarde.

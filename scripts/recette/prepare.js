@@ -214,4 +214,4 @@ if (require.main === module) {
     if (!result.bound) console.log('Préparation locale uniquement. Les API resteront fermées tant que le site et le projet Supabase distincts ne seront pas renseignés dans un nouvel artefact.');
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { prepare, createAccounts };
+module.exports = { prepare, createAccounts, validateAccounts };
