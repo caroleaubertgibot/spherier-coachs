@@ -20,7 +20,7 @@ function request(replace = {}) {
     assert.deepEqual(Object.keys(options.headers), ['Accept']);
     assert.equal(options.body, undefined);
     assert(options.signal instanceof AbortSignal);
-    assert(samples[parsed.pathname], 'Only the three public paths are allowed');
+    assert(samples[parsed.pathname] || (parsed.pathname === '/api/member-route' && replace[parsed.pathname]), 'Unexpected public path');
     return (replace[parsed.pathname] || samples[parsed.pathname])();
   };
 }
@@ -29,6 +29,31 @@ function request(replace = {}) {
   assert.equal(good.ok, true);
   assert.equal(good.scope, 'public-read-only');
   assert.equal(good.checks.length, 3);
+  const routedPage = () => new Response('<title>Le Sphérier · Les Sommets</title><script src="/member-source-entry.js"></script><form id="form-acces"><input id="acces-email"></form>', { headers: { 'content-type': 'text/html' } });
+  const guarded = (extra = {}, cache = 'no-store') => () => Response.json(
+    { code: 'invalid_link', erreur: 'Lien personnel invalide.', ...extra }, { status: 400, headers: { 'cache-control': cache } });
+  const routed = { '/': routedPage, '/api/state': guarded(), '/api/member-route': guarded() };
+  for (const requireRouting of [false, true]) {
+    const updated = await monitor({ fetchImpl: request(routed), requireRouting });
+    assert.equal(updated.ok, true, 'An anonymous check should recognise the routed package');
+    assert.equal(updated.checks.length, 4);
+  }
+  const premature = await monitor({ fetchImpl: request(), requireRouting: true });
+  assert.equal(premature.ok, false, 'The previous version cannot confirm a successful cutover');
+  for (const replacement of [
+    { '/api/state': samples['/api/state'] },
+    { '/api/state': guarded({ code: 'unexpected' }) },
+    { '/api/member-route': guarded({ destination: 'https://secret.test' }) },
+    { '/api/member-route': guarded({ code: 'member_migrated' }) },
+    { '/api/member-route': guarded({}, 'public') },
+    { '/api/member-route': () => Response.json({status:'legacy'}) },
+    { '/api/member-route': () => new Response(null,{status:404}) },
+    { '/api/member-route': () => { throw Error('private'); } },
+  ]) {
+    const checked = await monitor({ fetchImpl: request({...routed, ...replacement}) });
+    assert.equal(checked.ok, false);
+    assert(!/secret|private|personnelle/.test(JSON.stringify(checked)));
+  }
   const cases = [
     ['/', () => new Response('<html>Netlify Login</html>', { headers: { 'content-type': 'text/html' } }), 'invalid_application'],
     ['/', () => new Response('', { status: 302, headers: { location: 'https://secret.test/private' } }), 'unexpected_http_status'],
@@ -44,6 +69,7 @@ function request(replace = {}) {
     ['/api/referential', () => new Response('x'.repeat(2 * 1024 * 1024 + 1)), 'response_too_large'],
     ['/api/referential', () => { throw Error('https://secret.test/?c=private note personnelle'); }, 'request_failed'],
     ['/api/state', () => Response.json({ erreur: 'Identifiant invalide.' }), 'unexpected_http_status'],
+    ['/api/state', guarded(), 'invalid_access_guard'],
     ['/api/state', () => Response.json({ erreur: 'Identifiant invalide.' }, { status: 400 }), 'invalid_access_guard'],
     ['/api/state', () => Response.json({ erreur: 'secret', snapshot: { note: 'private' } }, { status: 400, headers: { 'cache-control': 'no-store' } }), 'invalid_access_guard'],
   ];
