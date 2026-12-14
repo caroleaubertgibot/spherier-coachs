@@ -32,6 +32,10 @@ const {startFixture} = require('./progression-fixture');
               }
               for (const code of examples) {
                 await page.evaluate(code => allerVersCompetence(code), code);
+                if (product === 'members' && viewport.height <= 600) {
+                  assert.equal(await page.locator('#panneau').evaluate(el => el.scrollTop), 0,
+                    'Une nouvelle fiche doit partir en haut, même après une note en bas de page');
+                }
                 if (!await page.locator('#note-champ').isVisible()) await page.locator('#note-entete').click();
                 const note = page.locator('#note-champ');
                 await note.fill('Vérification fictive de la note au clavier.');
@@ -50,6 +54,9 @@ const {startFixture} = require('./progression-fixture');
                 const label = `${browserName} ${product} ${viewport.width}x${viewport.height} ${color} ${code}`;
                 assert(visible.contained && visible.uncovered && !visible.overflow, label+' note entièrement lisible : '+JSON.stringify(visible));
                 assert.match(await note.inputValue(), /Suite lisible\./, label+' saisie au clavier');
+                if (product === 'members' && viewport.height <= 600) {
+                  await page.locator('#panneau').evaluate(el => {el.scrollTop = el.scrollHeight;});
+                }
                 await page.locator('#panneau-fermer').focus();
                 await page.keyboard.press('Enter');
                 await page.locator('#voile').waitFor({state:'hidden'});

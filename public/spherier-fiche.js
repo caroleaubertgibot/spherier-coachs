@@ -32,6 +32,15 @@
     text.before(description);
     text.removeAttribute('aria-label');
     text.setAttribute('aria-describedby','fiche-note-aide');
+    // À fort zoom le panneau entier défile. Le navigateur peut se limiter à
+    // afficher le curseur, en laissant le début du champ hors de la zone visible.
+    text.addEventListener('focus', () => {
+      const rect = text.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      if (rect.height <= bounds.height && (rect.top < bounds.top || rect.bottom > bounds.bottom)) {
+        text.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      }
+    });
     text.placeholder = 'Qu’as-tu observé dans ta pratique ? Que souhaites-tu essayer ?';
     const status = document.getElementById('note-etat');
     status.setAttribute('role','status');
@@ -52,7 +61,13 @@
     requestAnimationFrame(update);
   }
   const originalCard=ouvrirCompetence;
-  ouvrirCompetence=(...args)=>{originalCard(...args);update();};
+  ouvrirCompetence=(code,dimension,conserverDefilement=false)=>{
+    originalCard(code,dimension,conserverDefilement);
+    update();
+    // Le corps et, en mode paysage, le panneau ont chacun leur défilement.
+    // Une correction sur place garde la position. Une nouvelle fiche part en haut.
+    if (!conserverDefilement) elPanneau.scrollTop = 0;
+  };
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
   schedule();
 })();
@@ -155,7 +170,6 @@ function ouvrirMesReponses(retour = {}) {
       texte: champ.value, notes: notes.checked, ouverts, scroll: elPanneauCorps.scrollTop,
       panneauScroll: elPanneau.scrollTop, code
     }};
-    elPanneau.scrollTop = 0;
     ouvrirCompetence(code, dimensionDe(competenceParCode(code))?.id);
     document.getElementById('panneau-retour-audit').focus({preventScroll:true});
   });
