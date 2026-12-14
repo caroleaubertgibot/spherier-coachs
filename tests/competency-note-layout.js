@@ -43,6 +43,13 @@ const {startFixture} = require('./progression-fixture');
                   && Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.getElementById('panneau')).transform).m42) < 0.1);
                 await note.click();
                 await page.keyboard.press('End');
+                if (product === 'members' && viewport.height <= 600 && color === 'sombre') {
+                  // Le curseur reste dans le champ, mais le haut est sorti de l'écran.
+                  await note.evaluate(el => {
+                    const panel = el.closest('#panneau');
+                    panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top + 36;
+                  });
+                }
                 await page.keyboard.type(' Suite lisible.');
                 const visible = await note.evaluate(el => {
                   const r = el.getBoundingClientRect();

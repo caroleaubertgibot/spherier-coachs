@@ -34,13 +34,19 @@
     text.setAttribute('aria-describedby','fiche-note-aide');
     // À fort zoom le panneau entier défile. Le navigateur peut se limiter à
     // afficher le curseur, en laissant le début du champ hors de la zone visible.
-    text.addEventListener('focus', () => {
+    function cadrerNote() {
+      if (panel.scrollHeight <= panel.clientHeight || document.activeElement !== text) return;
       const rect = text.getBoundingClientRect();
       const bounds = panel.getBoundingClientRect();
-      if (rect.height <= bounds.height && (rect.top < bounds.top || rect.bottom > bounds.bottom)) {
-        text.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      const haut = Math.max(bounds.top, 0), bas = Math.min(bounds.bottom, innerHeight);
+      if (rect.height <= bas - haut && (rect.top < haut || rect.bottom > bas)) {
+        panel.scrollTop += rect.top - haut - (bas - haut - rect.height) / 2;
       }
-    });
+    }
+    text.addEventListener('focus', cadrerNote);
+    // Le navigateur peut encore déplacer le panneau après le focus. Recentrer
+    // uniquement si l'on écrit dans un champ tronqué, jamais au simple défilement.
+    text.addEventListener('input', cadrerNote);
     text.placeholder = 'Qu’as-tu observé dans ta pratique ? Que souhaites-tu essayer ?';
     const status = document.getElementById('note-etat');
     status.setAttribute('role','status');
