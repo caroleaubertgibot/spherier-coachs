@@ -6525,12 +6525,6 @@
             ? 'Tes réponses sont en sécurité. Tu peux continuer ou t\'arrêter là.'
             : (estModifie() ? 'Tes derniers changements attendent encore une sauvegarde.' : 'Tes changements sont conservés dans ton espace.')),
         'succes');
-      const evaluees = etat.referentiel.competencies
-        .filter((competence) => (brouillon.levels[competence.id] ?? 0) > 0).length;
-      void signalerProspect('progress', {
-        progression: evaluees / etat.referentiel.competencies.length,
-        priorites: brouillon.current,
-      });
       return true;
     } catch (err) {
       // Rien n'est perdu : le brouillon local tient, l'écran garde les modifications.
@@ -6815,24 +6809,7 @@
     return reponse.json();
   }
 
-  async function signalerProspect(type, details = {}, options = {}) {
-    if (!CLIENT_ID) return;
-    try {
-      await apiFetch('/api/prospect-event', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uuid: CLIENT_ID, type, ...details }),
-        ...options,
-      });
-    } catch (erreur) {
-      console.warn('Suivi prospect indisponible :', erreur.message);
-    }
-  }
-
-  // La fenêtre s'ouvre AVANT tout appel réseau : l'activation utilisateur qui autorise
-  // window.open expire en quelques secondes (cinq sur Chrome et Firefox, moins sur
-  // Safari). Attendre la réponse de /api/prospect-event, surtout à froid, suffisait à
-  // faire bloquer la fenêtre par le navigateur : le clic de conversion ne faisait rien.
+  // Ouvrir la réservation pendant le clic pour conserver l’activation du navigateur.
   function ouvrirReservation() {
     const lien = etat.referentiel?.bookingUrl;
     let ouvert = false;
@@ -6852,8 +6829,6 @@
         }
       } catch {}
     }
-    // keepalive : la requête part même si l'onglet change ou se ferme juste après.
-    void signalerProspect('agenda_clicked', {}, { keepalive: true });
     if (!ouvert) {
       bandeau('Réservation indisponible', 'Le lien de réservation ne s\'est pas ouvert. Réessaie, ou vérifie que ton navigateur autorise les nouvelles fenêtres.', 'echec');
     }
@@ -6933,7 +6908,6 @@
       majBoutonMois();
 
       elHeaderEtat.hidden = false;
-      void signalerProspect('started');
 
       majAuditInitial();
 

@@ -31,6 +31,7 @@ const { validateTarget, validateEnvironment, ORIGIN } = require('../members/runt
     for (const file of fs.readdirSync(path.join(built.directory, 'public'))) {
       assert(!read('public/' + file).includes(env.SUPABASE_SECRET_KEY));
       assert(!read('public/' + file).includes(target.environmentId));
+      assert(!read('public/' + file).includes('/api/prospect-event'), 'Suivi prospect dans le paquet membres : ' + file);
     }
     execFileSync(process.execPath, ['verify-artifact.js'], { cwd: built.directory, stdio: 'pipe' });
     fs.symlinkSync(path.resolve(__dirname, '../node_modules'), path.join(built.directory, 'node_modules'), 'dir');
