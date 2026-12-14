@@ -163,7 +163,9 @@
     $('#page-title').textContent=pageTitle;
     $('.month').hidden=view!=='ensemble';
     if(reprise?.editableBilans)$('.month strong').textContent=new Date(today+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-    $('#followup-intro').hidden=view!=='ensemble';
+    const coverage=SpherierArrival.coverage(state.levels,reference.competencies);
+    $('#followup-intro').hidden=view!=='ensemble'||coverage.remaining===0;
+    $('#followup-answers').hidden=view!=='ensemble'||!coverage.rated;
     $('#month-summary').textContent=active().length?`${active().length} priorité${active().length===1?'':'s'}`:'';
     $('#dashboard').innerHTML=view==='journal'?feed():overview();
     document.title=pageTitle+' · Le Sphérier';
@@ -251,6 +253,7 @@
     else if(kind==='priority-return'){priorities();if(priorityReturn)$('#dialog').scrollTop=priorityReturn.scroll;priorityReturn=null;}
     else if(kind==='priority-work'){priorityReturn={scroll:$('#dialog').scrollTop};show('work',code);}
     else if(kind==='start-audit'){void reprise.leave({startAudit:true});}
+    else if(kind==='answers'){void reprise.leave({answers:true});}
     else if(kind==='reserve'){prioritySource='';reserveReturnCode='';priorityReturn=null;priorities('backlog');}
     else if(kind==='bilan')bilan();
     else if(kind==='history')history();

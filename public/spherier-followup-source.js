@@ -181,7 +181,7 @@
     bilanProgress:id=>bilans.read({id,progress:'quarter'}),bilanState:()=>bilans.inspect(),bilanRead:query=>bilans.read(query),bilanCreate:()=>bilans.create(),bilanEdit:value=>bilans.edit(value),bilanConservation:conservation,
     theme(value){if(['light','dark'].includes(value))storage.write('spherier-theme',value);},
     flush(){void notes?.flush();void practice?.save();},
-    async leave({startAudit=false,tourStep=null,tourReveal=false}={}){
+    async leave({startAudit=false,answers=false,tourStep=null,tourReveal=false}={}){
       if(leaving)return;
       leaving=true;
       navigationMessage('Enregistrement avant de changer d’écran…');
@@ -195,6 +195,7 @@
         const url=new URL('/',location.origin);url.searchParams.set('c',new URLSearchParams(location.search).get('c'));url.searchParams.set('vue','spherier');
         if(tourStep!==null&&!window.SpherierTour?.active)return false;
         if(startAudit)url.searchParams.set('action','audit');
+        else if(answers)url.searchParams.set('action','reponses');
         if(Number.isInteger(tourStep)&&tourStep>=1&&tourStep<=14)url.searchParams.set('visite',String(tourStep));
         else if(tourStep==='terminee')url.searchParams.set('visite','terminee');
         if(tourReveal&&Number.isInteger(tourStep))url.searchParams.set('visiteVue','contenu');

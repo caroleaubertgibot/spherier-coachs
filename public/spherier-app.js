@@ -59,10 +59,13 @@ async function ouvrirSuivi(view='ensemble',{automatic=false,tourStep=null,tourRe
 function afficherDashboard(){void ouvrirSuivi();}
 function orienterArrivee(){
   const params=new URLSearchParams(location.search);
-  if(params.get('action')==='audit'){
+  const action=params.get('action');
+  if(action==='audit'||action==='reponses'){
     // Consommer le raccourci pour que les rechargements gardent leur comportement habituel.
     const url=new URL(location.href);url.searchParams.delete('action');history.replaceState(history.state,'',url.href);
-    if(conflitSnapshot)ouvrirConflit();else reprendreAudit();
+    if(conflitSnapshot)ouvrirConflit();
+    else if(action==='reponses')ouvrirMesReponses();
+    else reprendreAudit();
     return;
   }
   const requested=params.get('vue');

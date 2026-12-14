@@ -85,3 +85,6 @@
 .priority-empty p{max-width:52ch;margin-top:12px;line-height:1.65}
 .priority-empty button{margin-top:22px}
 @media(max-width:720px){.priority-empty{padding-block:24px}.priority-empty h3{font-size:23px}}
+#followup-answers:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0 0 24px;padding:12px 18px;font-size:16px;line-height:1.35;text-align:left;background:var(--surface);color:var(--heading);border:1px solid var(--pine);border-radius:12px}
+#followup-answers:hover{background:var(--quiet)}
+@media(max-width:720px){#followup-answers{width:100%}}

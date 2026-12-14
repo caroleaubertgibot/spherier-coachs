@@ -2412,6 +2412,7 @@
     <p class="audit-depart-texte"><b id="audit-titre">Commence ton audit</b><span class="audit-reprise" id="audit-reprise" hidden></span></p>
     <div class="audit-actions">
       <button type="button" class="audit-rdv-secondaire" id="audit-rdv-accueil">Réserver un échange</button>
+      <button type="button" class="audit-rdv-secondaire" id="audit-answers" hidden>Voir et modifier mes réponses</button>
       <button type="button" class="audit-rdv-secondaire" id="audit-synthese" hidden>Voir ma synthèse</button>
       <button type="button" class="audit-cta" id="audit-cta">Commencer mon audit</button>
     </div>
@@ -3877,9 +3878,9 @@
       ${competence.markers ? `<div class="repere-observable"><p class="panneau-label">Marqueurs observables</p>
         <p class="marqueurs-apercu">${echapper(competence.markers.replace(/[*#]/g, '').split('\n')[0].slice(0, 180))}${competence.markers.length > 180 ? '…' : ''}</p>
         <details class="marqueurs-details"><summary>Lire tous les marqueurs</summary><div class="marche-enonce">${marqueursListe(competence.markers)}</div></details></div>` : ''}
-      <p class="panneau-label">Où tu en es</p>
+      <p class="panneau-label">${retourApresFiche?.reponses ? (niveau ? 'Modifier ma réponse' : 'Choisir ma réponse') : 'Où tu en es'}</p>
       <div class="escalier">${marches}</div>
-      <p class="escalier-note">${note}</p>
+      <p class="escalier-note">${retourApresFiche?.reponses && niveau ? 'Choisis un autre niveau pour modifier ta réponse. Toucher le niveau actuel efface ta réponse.' : note}</p>
       ${situer && niveau === 0 && situer.codes.includes(competence.id) ? '<button type="button" class="tinder-passer" id="situer-passer-lien">Passer pour l\'instant</button>' : ''}
     </section>`;
   }
@@ -5387,6 +5388,7 @@
     const totalThemes = etat.referentiel.themes.length;
 
     ecrireCorps(`<section class="carte-resultat">
+      ${etat.referentiel.competencies.some(c => brouillon.levels[c.id] > 0) ? '<button type="button" class="carte-resultat-secondaire" id="resultat-answers">Voir et modifier mes réponses</button>' : ''}
       ${auditModulaireComplet() ? suiteSuiviHtml() : ''}
       ${auditModulaireComplet()
         ? `<p class="carte-resultat-complet">Audit complet <span>·</span> ${maitriseTexte(scoreGlobalPartiel().pct)}</p>`
@@ -5401,7 +5403,7 @@
         <button type="button" class="carte-resultat-cta" id="resultat-classement">Mes priorités</button>
         <button type="button" class="carte-resultat-secondaire" id="resultat-retour-carte">Revenir à mon sphérier</button>
         <button type="button" class="carte-resultat-secondaire" id="resultat-lineaire">Ouvrir la vue d’ensemble linéaire</button>
-        ${prioritesChoisies ? '<button type="button" class="carte-resultat-secondaire" data-audit-rdv>Réserver un échange</button>' : ''}
+        ${prioritesChoisies || auditModulaireComplet() ? '<button type="button" class="carte-resultat-secondaire" data-audit-rdv>Réserver un échange</button>' : ''}
       </div>
     </section>`);
     elPanneauCorps.scrollTop = 0;
@@ -5431,6 +5433,7 @@
     const retourCarte = document.getElementById('resultat-retour-carte');
     if (retourCarte) retourCarte.addEventListener('click', () => { fermerPanneau(); allerAuCiel(); });
     document.getElementById('resultat-lineaire').addEventListener('click', () => ouvrirSynthese(true));
+    document.getElementById('resultat-answers')?.addEventListener('click', () => ouvrirMesReponses());
     brancherPoursuivre(null);
     elPanneauCorps.querySelector('.audit-vers-suivi [data-suite="synthese"]')?.remove();
     elPanneauCorps.querySelectorAll('[data-audit-rdv]').forEach((bouton) => bouton.addEventListener('click', ouvrirReservation));
@@ -5733,7 +5736,9 @@
     const titreDimensions = synScope ? '' : '<p class="syn-section-titre">Progression par dimension</p>';
 
     const outils = `<div class="syn-outils"><label>Rechercher une compétence<input type="search" id="syn-recherche" value="${echapper(synRecherche)}" placeholder="Un mot, une thématique…"></label><label>Trier les compétences<select id="syn-tri"><option value="referentiel">Ordre du référentiel</option><option value="priorites">Mes priorités d’abord</option><option value="travail">Compétences à travailler</option></select></label></div>`;
-    ecrireCorps(`<button type="button" class="choix-lien" id="syn-priorites">Mes priorités · ${brouillon.current.length}/${MAX_MAINTENANT}</button>` + outils + rdvHaut
+    const revoir = etat.referentiel.competencies.some(c => estEvaluee(c.id))
+      ? '<button type="button" class="choix-lien" id="syn-answers">Voir et modifier mes réponses</button>' : '';
+    ecrireCorps(revoir + `<button type="button" class="choix-lien" id="syn-priorites">Mes priorités · ${brouillon.current.length}/${MAX_MAINTENANT}</button>` + outils + rdvHaut
       + enteteVue
       + actionSituer
       + titreDimensions
@@ -5742,6 +5747,7 @@
     elPanneauCorps.scrollTop = 0;
 
     document.getElementById('syn-priorites').onclick = () => PrioritesUI.open();
+    document.getElementById('syn-answers')?.addEventListener('click', () => ouvrirMesReponses());
     const recherche = document.getElementById('syn-recherche');
     recherche.addEventListener('input', () => {
       const curseur = recherche.selectionStart; synRecherche = recherche.value; ouvrirSynthese();
@@ -5861,6 +5867,7 @@
     elPanneau.querySelectorAll('.marche[data-niveau]').forEach((btn) => {
       btn.addEventListener('click', () => {
         definirNiveau(competence.id, Number(btn.dataset.niveau));
+        if (estEvaluee(competence.id)) retirerDesPassees(competence.id);
         rafraichirPanneau(competence.id);
       });
     });
@@ -5928,6 +5935,7 @@
       // repartent des niveaux du brouillon, corrections comprises.
       if (cible.priorites) { PrioritesUI.resume(); }
       else if (cible.dashboard) { retourDashboard = false; afficherDashboard(); }
+      else if (cible.reponses) { ouvrirMesReponses(cible.reponses); }
       else if (cible.synthese) { ouvrirSynthese(); elPanneauCorps.scrollTop = cible.scroll; }
       else if (cible.themeId) ouvrirResultatTheme({ dimensionId: cible.dimensionId, themeId: cible.themeId, suite: cible.suite });
       else ouvrirResultatDimension(cible.dimensionId, cible.suite);
@@ -6299,14 +6307,19 @@
       .filter((competence) => (brouillon.levels[competence.id] ?? 0) > 0).length;
     const commence = evaluees > 0 || (brouillon.passees || []).length > 0;
     const termine = etat.referentiel.competencies.every((competence) => !estAFaire(competence.id));
-    elAuditTitre.textContent = commence ? 'Reprends ton audit' : 'Commence ton audit';
+    elAuditTitre.textContent = termine
+      ? (evaluees === total ? 'Ton audit est terminé' : 'Tu as parcouru toutes les thématiques')
+      : (commence ? 'Reprends ton audit' : 'Commence ton audit');
+    const revoir = termine && evaluees > 0;
+    document.getElementById('audit-answers').hidden = !revoir;
+    document.getElementById('audit-rdv-accueil').hidden = revoir;
     elAuditCta.textContent = termine ? 'Voir ma synthèse' : (commence ? 'Reprendre mon audit' : 'Commencer mon audit');
 
     // Sous-texte de reprise : dire où on en est vaut mieux qu'un bouton muet devant
     // lequel le membre se demande s'il va repartir de zéro.
     const derniere = brouillon.derniere ? themeParId(brouillon.derniere.themeId) : null;
     elAuditReprise.hidden = !commence;
-    elAuditReprise.textContent = commence
+    elAuditReprise.textContent = termine ? `${evaluees} compétence${evaluees === 1 ? '' : 's'} évaluée${evaluees === 1 ? '' : 's'} sur ${total}.` : commence
       ? `Tu en es à ${evaluees} compétences évaluées sur ${total}${derniere ? `, dernière thématique : ${derniere.name}` : ''}.`
       : '';
 
@@ -6784,6 +6797,7 @@
   });
 
   document.getElementById('audit-rdv-accueil').addEventListener('click', ouvrirReservation);
+  document.getElementById('audit-answers').addEventListener('click', () => ouvrirMesReponses());
 
   elAuditCta.addEventListener('click', () => {
     // Plus rien à faire : le bouton mène au résultat. Sinon il rouvre le parcours là

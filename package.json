@@ -55,7 +55,7 @@
     "test:members": "node tests/source-export.js && node tests/members-drafts.js && node tests/members-runtime.js && node tests/members-migration.js && node tests/members-package.js && node tests/members-netlify.js && node tests/members-bridge-ui.js",
     "test:members:concurrency": "node tests/members-concurrency.js",
     "test:members:rehome": "node tests/members-rehome.js && HANDOFF_SOURCE=members node tests/recette-handoff-ui.js && BRIDGE_SOURCE=members BRIDGE_TARGET=netlify node tests/members-bridge-ui.js",
-    "test:answers": "node tests/answer-autosave.js && node tests/answer-autosave-ui.js && BROWSER=webkit node tests/answer-autosave-ui.js",
+    "test:answers": "node tests/answer-autosave.js && node tests/answer-autosave-ui.js && BROWSER=webkit node tests/answer-autosave-ui.js && node tests/answers-review-ui.js && BROWSER=webkit node tests/answers-review-ui.js",
     "test:members:archive": "node tests/export-import.js && node tests/export-admin.js && node tests/archive-routing.js && node tests/archive-routing-ui.js && BROWSER=webkit node tests/archive-routing-ui.js && node tests/archive-transition-ui.js && BROWSER=webkit node tests/archive-transition-ui.js",
     "test:operations": "node tests/operations-monitor.js && node tests/operations-monitor-lead.js && node tests/operations-backup.js && node tests/operations-offsite.js",
     "operations:monitor": "node scripts/operations/monitor-members.js",
