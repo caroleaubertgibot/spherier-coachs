@@ -129,6 +129,13 @@ const within = (promise, label) => {
         };
         const rendered = async (code, level) => { await open(code); await selected(level); };
         const reload = async ({ pending = false } = {}) => {
+          // La fixture voit le commit avant la réception du HTTP 201 par le navigateur.
+          // Un rechargement normal doit attendre la fin de cet envoi. Le scénario
+          // volontairement en vol garde son dialogue beforeunload et ses assertions.
+          if (!pending) {
+            await page.locator('#lead-answer-status .lead-answer-message')
+              .filter({hasText:'Enregistrement des réponses…'}).waitFor({state:'detached'});
+          }
           acceptingReload = pending;
           try { await page.reload(); await page.locator('body[data-pret="oui"]').waitFor(); }
           finally { acceptingReload = false; }
@@ -209,6 +216,8 @@ const within = (promise, label) => {
       gate.release();
       await waitSaved({ [first]: 2 }, 2);
       assert.deepEqual(fixture.snapshots.map(row => row.blob.levels[first]), [1, 2]);
+      await a.page.locator('#lead-answer-panel-status .lead-answer-message')
+        .filter({hasText:'Réponses enregistrées'}).waitFor({state:'visible'});
       await a.reload(); await a.rendered(first, 2);
     });
 
